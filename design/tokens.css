@@ -1,0 +1,34 @@
+/* TeamDeck · Dark */
+:root {
+  --background: #0F1113;
+  --panel: #171A1D;
+  --accent: #23282D;
+  --border: #2C3237;
+  --divider: #68737D;
+  --foreground: #ECEEF0;
+  --muted: #9AA4AD;
+  --ring: #5BB8AA;
+  --idle: #87929C;
+  --working: #E3B341;
+  --waiting: #F0883E;
+  --limit: #BE95FF;
+  --success: #3FB950;
+  --error: #FF6B63;
+}
+/* TeamDeck · Light */
+[data-teamdeck="Light"] {
+  --background: #FFFFFF;
+  --panel: #F6F7F8;
+  --accent: #E9ECEF;
+  --border: #D8DDE1;
+  --divider: #7A848D;
+  --foreground: #14171A;
+  --muted: #55606A;
+  --ring: #0F766E;
+  --idle: #66717B;
+  --working: #855D00;
+  --waiting: #A84600;
+  --limit: #7C3FC4;
+  --success: #18702F;
+  --error: #C4232B;
+}

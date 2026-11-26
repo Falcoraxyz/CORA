@@ -1,0 +1,1487 @@
+[
+ {
+  "command": "variable.createCollection",
+  "params": {
+   "name": "TeamDeck",
+   "modes": [
+    "Dark",
+    "Light"
+   ]
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "background",
+   "type": "color",
+   "values": {
+    "Dark": "#0F1113",
+    "Light": "#FFFFFF"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "panel",
+   "type": "color",
+   "values": {
+    "Dark": "#171A1D",
+    "Light": "#F6F7F8"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "accent",
+   "type": "color",
+   "values": {
+    "Dark": "#23282D",
+    "Light": "#E9ECEF"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "border",
+   "type": "color",
+   "values": {
+    "Dark": "#2C3237",
+    "Light": "#D8DDE1"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "divider",
+   "type": "color",
+   "values": {
+    "Dark": "#68737D",
+    "Light": "#7A848D"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "foreground",
+   "type": "color",
+   "values": {
+    "Dark": "#ECEEF0",
+    "Light": "#14171A"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "muted",
+   "type": "color",
+   "values": {
+    "Dark": "#9AA4AD",
+    "Light": "#55606A"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "ring",
+   "type": "color",
+   "values": {
+    "Dark": "#5BB8AA",
+    "Light": "#0F766E"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "idle",
+   "type": "color",
+   "values": {
+    "Dark": "#87929C",
+    "Light": "#66717B"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "working",
+   "type": "color",
+   "values": {
+    "Dark": "#E3B341",
+    "Light": "#855D00"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "waiting",
+   "type": "color",
+   "values": {
+    "Dark": "#F0883E",
+    "Light": "#A84600"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "limit",
+   "type": "color",
+   "values": {
+    "Dark": "#BE95FF",
+    "Light": "#7C3FC4"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "success",
+   "type": "color",
+   "values": {
+    "Dark": "#3FB950",
+    "Light": "#18702F"
+   }
+  }
+ },
+ {
+  "command": "variable.create",
+  "params": {
+   "collection": "TeamDeck",
+   "name": "error",
+   "type": "color",
+   "values": {
+    "Dark": "#FF6B63",
+    "Light": "#C4232B"
+   }
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Window",
+   "x": 0,
+   "y": 0,
+   "width": 1440,
+   "height": 900
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#0F1113"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Title bar",
+   "x": 0,
+   "y": 0,
+   "width": 1440,
+   "height": 36
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#171A1D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 52,
+   "y": 10,
+   "text": "nama-app · repo"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1200,
+   "y": 10,
+   "text": "2 jalan · 1 limit"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "App rail",
+   "x": 0,
+   "y": 36,
+   "width": 40,
+   "height": 840
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#171A1D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Rail active",
+   "x": 6,
+   "y": 46,
+   "width": 28,
+   "height": 28
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#23282D"
+   ],
+   "cornerRadius": 6
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 15,
+   "y": 52,
+   "text": "W"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 15,
+   "y": 92,
+   "text": "T"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 15,
+   "y": 132,
+   "text": "A"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 15,
+   "y": 172,
+   "text": "R"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 15,
+   "y": 212,
+   "text": "S"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Left sidebar",
+   "x": 40,
+   "y": 36,
+   "width": 280,
+   "height": 840
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#171A1D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 56,
+   "y": 52,
+   "text": "ROSTER"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 11
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Selected card",
+   "x": 48,
+   "y": 76,
+   "width": 264,
+   "height": 82
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#23282D"
+   ],
+   "cornerRadius": 10
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 58,
+   "y": 90,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#E3B341"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 85,
+   "text": "lead"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 14
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 258,
+   "y": 86,
+   "text": "Lead"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 108,
+   "text": "Koordinasi"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 130,
+   "text": "T-013 · Bekerja"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#E3B341"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 58,
+   "y": 182,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#BE95FF"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 177,
+   "text": "backend"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 14
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 258,
+   "y": 178,
+   "text": "Coder"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 200,
+   "text": "API dan database"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 222,
+   "text": "T-014 · Limit"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#BE95FF"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 58,
+   "y": 274,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#87929C"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 269,
+   "text": "tester"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 14
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 258,
+   "y": 270,
+   "text": "Tester"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 292,
+   "text": "Tes"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 74,
+   "y": 314,
+   "text": "T-015 · Idle"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#87929C"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 56,
+   "y": 360,
+   "text": "+ Agent"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Tab row",
+   "x": 320,
+   "y": 36,
+   "width": 770,
+   "height": 32
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#171A1D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Active tab",
+   "x": 324,
+   "y": 36,
+   "width": 120,
+   "height": 32
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#0F1113"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 332,
+   "y": 48,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#E3B341"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 348,
+   "y": 44,
+   "text": "lead"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 462,
+   "y": 48,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#BE95FF"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 478,
+   "y": 44,
+   "text": "backend"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 592,
+   "y": 48,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#87929C"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 608,
+   "y": 44,
+   "text": "tester"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Lead terminal title",
+   "x": 336,
+   "y": 82,
+   "width": 200,
+   "height": 20
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#0F1113"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 336,
+   "y": 82,
+   "text": "Panel Lead"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 336,
+   "y": 120,
+   "text": "(terminal opencode)"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Focus ring",
+   "x": 322,
+   "y": 70,
+   "width": 462,
+   "height": 2
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#5BB8AA"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Command box",
+   "x": 336,
+   "y": 820,
+   "width": 434,
+   "height": 40
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#23282D"
+   ],
+   "cornerRadius": 6
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 350,
+   "y": 832,
+   "text": "Perintah ke Lead…"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Split vertical",
+   "x": 784,
+   "y": 68,
+   "width": 1,
+   "height": 808
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#68737D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 800,
+   "y": 86,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#BE95FF"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 816,
+   "y": 81,
+   "text": "backend · Limit"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 800,
+   "y": 120,
+   "text": "Tersimpan a1b2c3d. Handoff T-014 siap."
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#3FB950"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Button primary",
+   "x": 800,
+   "y": 148,
+   "width": 88,
+   "height": 28
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "cornerRadius": 6
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 820,
+   "y": 154,
+   "text": "Alihkan"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#0F1113"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 908,
+   "y": 154,
+   "text": "Tunggu"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Split horizontal",
+   "x": 785,
+   "y": 462,
+   "width": 305,
+   "height": 1
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#68737D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "ellipse",
+   "name": "status",
+   "x": 800,
+   "y": 482,
+   "width": 8,
+   "height": 8
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#87929C"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 816,
+   "y": 477,
+   "text": "tester · Idle"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 800,
+   "y": 516,
+   "text": "(terminal opencode)"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Right sidebar",
+   "x": 1090,
+   "y": 36,
+   "width": 350,
+   "height": 840
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#171A1D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1106,
+   "y": 46,
+   "text": "Tugas"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1168,
+   "y": 46,
+   "text": "Checkpoint"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1262,
+   "y": 46,
+   "text": "Git"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1308,
+   "y": 46,
+   "text": "Vault"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1362,
+   "y": 46,
+   "text": "Pesan"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Tab underline",
+   "x": 1106,
+   "y": 66,
+   "width": 36,
+   "height": 2
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#5BB8AA"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Task card",
+   "x": 1102,
+   "y": 84,
+   "width": 326,
+   "height": 60
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#0F1113"
+   ],
+   "cornerRadius": 10
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1116,
+   "y": 94,
+   "text": "T-014 · API login"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1116,
+   "y": 118,
+   "text": "Dialihkan · menunggu pilihan"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Task card",
+   "x": 1102,
+   "y": 154,
+   "width": 326,
+   "height": 60
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#0F1113"
+   ],
+   "cornerRadius": 10
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1116,
+   "y": 164,
+   "text": "T-015 · Tes login"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#ECEEF0"
+   ],
+   "fontSize": 13
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 1116,
+   "y": 188,
+   "text": "Antre"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 12
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "rectangle",
+   "name": "Status bar",
+   "x": 0,
+   "y": 876,
+   "width": 1440,
+   "height": 24
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#171A1D"
+   ]
+  }
+ },
+ {
+  "command": "node.create",
+  "params": {
+   "type": "text",
+   "x": 12,
+   "y": 881,
+   "text": "Checkpoint terakhir 18:42 · a1b2c3d · belum di-push"
+  }
+ },
+ {
+  "command": "node.set",
+  "params": {
+   "fills": [
+    "#9AA4AD"
+   ],
+   "fontSize": 11
+  }
+ },
+ {
+  "command": "variable.export",
+  "params": {
+   "format": "css",
+   "path": "tokens.css"
+  }
+ },
+ {
+  "command": "variable.export",
+  "params": {
+   "format": "json",
+   "path": "tokens.variables.json"
+  }
+ }
+]

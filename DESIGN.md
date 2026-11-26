@@ -424,3 +424,27 @@ Uji penerimaan UI MVP:
 | 6 | Grafik "penggunaan" bergantung pada data opencode | Putuskan setelah M0 |
 | 7 | Pertanyaan terbuka C8 (native atau WSL, API opencode) memengaruhi F-02 dan §6 | Selesaikan di M0 sebelum mengunci desain |
 | 8 | Wizard tambah agent (B2, user story B3.1) tidak punya fase di roadmap B6 | Tetapkan fasenya |
+
+## 12. Mockup dan token dari FigCraft CLI
+
+Dibuat dengan `figcraft-cli` 0.18.1 ([storytold/figcraft](https://github.com/storytold/figcraft)). Alat ini membuat berkas desain, merender gambar, dan mengekspor variabel. Pada versi ini tidak ditemukan perintah untuk membuat DESIGN.md, jadi teks dokumen ini ditulis terpisah.
+
+![Mockup jendela utama TeamDeck](design/teamdeck-main.png)
+
+| Berkas | Isi |
+| --- | --- |
+| [`design/teamdeck.figcraft`](design/teamdeck.figcraft) | Sumber desain: mockup 1440 × 900 dan variabel warna mode Dark dan Light |
+| [`design/teamdeck-main.png`](design/teamdeck-main.png) | Render mockup (Dark) |
+| [`design/tokens.css`](design/tokens.css) | Token §8 sebagai CSS custom properties |
+| [`design/tokens.variables.json`](design/tokens.variables.json) | Token dalam JSON variabel |
+| [`design/script.json`](design/script.json) | Langkah FigCraft, dihasilkan `design/gen.py` dari tabel token §8 |
+
+Batas mockup: statis dan hanya tema Dark; status digambar sebagai titik warna dengan label, belum bentuk ikon §6; rail memakai huruf sebagai pengganti ikon; teks bergantung pada font yang terpasang.
+
+Buat ulang dari folder `design/`:
+
+```bash
+python3 gen.py
+figcraft-cli run script.json --out teamdeck.figcraft
+figcraft-cli render teamdeck.figcraft -o teamdeck-main.png
+```
