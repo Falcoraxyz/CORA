@@ -241,8 +241,9 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   agent, dan pola pengenalnya MUST bisa diperbarui tanpa membuat ulang aplikasi. (F-04, PRD C7)
 - **FR-009**: Status MUST dibedakan dengan bentuk ikon dan label teks. Status yang tidak pasti
   MUST tampil sebagai "Tak terverifikasi". (Constitution VI)
-- **FR-010**: Sistem MUST menandai perubahan berkas worker di luar wilayah tanggung jawabnya,
-  termasuk wilayah yang sedang dipinjam lewat pengalihan tugas (FR-022). (F-11)
+- **FR-010**: Sistem MUST menandai perubahan berkas worker di luar wilayah tanggung jawabnya.
+  Wilayah yang dipinjam lewat pengalihan tugas (FR-022) dihitung sebagai wilayah tanggung
+  jawabnya. (F-11)
 
 **Lead dan koordinasi**
 
