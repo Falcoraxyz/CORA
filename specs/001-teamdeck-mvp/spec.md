@@ -23,6 +23,9 @@ diklarifikasi bila belum diputuskan."
   saja; saran Lead hanya bantuan.
 - Q: Status apa saja yang bisa dimiliki sebuah tugas di MVP? → A: Antre, Dikerjakan, Terhambat
   (penerimanya kena limit atau error), dan Selesai. Tugas aktif berarti Dikerjakan atau Terhambat.
+- Q: Bagaimana status "kena limit" sebuah agent dicabut, termasuk bila deteksinya salah? → A:
+  Otomatis saat keluaran agent menunjukkan ia bekerja lagi, dan pengguna juga bisa mencabutnya
+  manual.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -53,6 +56,8 @@ aplikasi, buka lagi, dan pastikan tiap panel masih memakai akunnya sendiri.
    **Then** skills dan instruksi role itu tersedia di profilnya.
 6. **Given** profil agent sudah dibuat, **When** akun Windows lain mencoba membaca berkas auth
    atau data profil, **Then** akses ditolak.
+7. **Given** repo yang `.gitignore`-nya belum mengecualikan berkas rahasia yang dikenal, **When**
+   workspace disiapkan, **Then** pengecualian ditambahkan tanpa menghapus aturan yang ada.
 
 ---
 
@@ -98,6 +103,8 @@ Lead bekerja.
     agent asal sebelum tugas selesai, **Then** perubahan itu tidak ditandai sebagai pelanggaran.
 12. **Given** tugas berstatus Dikerjakan, **When** penerimanya kena limit atau error, **Then**
     status tugas menjadi Terhambat, dan kembali Dikerjakan setelah dialihkan ke penerima baru.
+13. **Given** sebuah langkah penyimpanan gagal, **When** pengguna membuka berkas log, **Then**
+    kegagalan itu tercatat tanpa memuat rahasia.
 
 ---
 
@@ -151,6 +158,10 @@ butir 4).
    terdeteksi, **Then** pelanggaran ditandai beserta berkasnya.
 4. **Given** teks pemberitahuan limit berubah, **When** pengguna memperbarui pola pengenal dan
    membuka ulang workspace, **Then** limit dikenali tanpa membuat ulang aplikasi.
+5. **Given** agent berstatus kena limit, **When** keluarannya menunjukkan ia bekerja lagi,
+   **Then** status limit dicabut otomatis.
+6. **Given** agent berstatus kena limit, **When** pengguna mencabutnya manual, **Then** status
+   tampil "Tak terverifikasi" sampai ada sinyal baru.
 
 ---
 
@@ -207,6 +218,9 @@ di vault.
 - Lead yang kena limit: progresnya disimpan seperti agent lain dan pengguna diberi tahu. MVP
   tidak mengangkat Lead pengganti. Tugas tidak bisa ditandai selesai sampai Lead pulih, tetapi
   checkpoint berkala tetap berjalan dan pengguna bisa mengalihkan tugas worker sendiri.
+- Deteksi limit ternyata salah: snapshot yang sudah dibuat tidak mengubah pekerjaan agent, dan
+  status limit bisa dicabut.
+- Agent pulih setelah tugasnya dialihkan: tugas tetap pada penerima baru.
 - Tidak ada perubahan sejak snapshot terakhir: checkpoint tetap tercatat tanpa snapshot baru.
 - Agent punya perubahan tetapi tidak punya tugas aktif: snapshot disimpan di
   `wip/<agent>/tanpa-tugas`.
@@ -247,6 +261,9 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   agent, dan pola pengenalnya MUST bisa diperbarui tanpa membuat ulang aplikasi. (F-04, PRD C7)
 - **FR-009**: Status MUST dibedakan dengan bentuk ikon dan label teks. Status yang tidak pasti
   MUST tampil sebagai "Tak terverifikasi". (Constitution VI)
+- **FR-030**: Status kena limit MUST dicabut otomatis saat keluaran agent menunjukkan ia bekerja
+  lagi, dan pengguna MUST dapat mencabutnya manual. Setelah dicabut manual, status tampil "Tak
+  terverifikasi" sampai ada sinyal baru. (F-04, Constitution VI)
 - **FR-010**: Sistem MUST menandai perubahan berkas worker di luar wilayah tanggung jawabnya.
   Wilayah yang dipinjam lewat pengalihan tugas (FR-022) dihitung sebagai wilayah tanggung
   jawabnya. (F-11)
@@ -306,6 +323,10 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   pesan antar agent. Berkas yang dikecualikan MUST diberitahukan. (F-12, Constitution V)
 - **FR-025**: Berkas auth dan data profil MUST hanya bisa dibaca akun Windows pengguna.
   (PRD A5)
+- **FR-031**: Sistem MUST menambahkan pengecualian untuk berkas rahasia yang dikenal ke
+  `.gitignore` secara otomatis, tanpa menghapus aturan yang sudah ada. (PRD bagian 6 dan C7)
+- **FR-032**: Sistem MUST mencatat kejadian dan kegagalan ke berkas log tanpa memuat rahasia.
+  (PRD bagian 6, Constitution V)
 - **FR-026**: Agent, tugas, pesan, dan checkpoint MUST tersimpan dan pulih saat aplikasi dibuka
   ulang, termasuk setelah ditutup paksa. (F-14)
 - **FR-027**: Sistem MUST NOT melakukan merge ke `main`, push paksa, penghapusan salinan kerja,
@@ -373,7 +394,7 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - Fakta git untuk Lead disertakan pada status worker dan checkpoint, karena kemampuan status git
   tersendiri baru ada di versi Full.
 - Arahan Lead ditahan selama pengguna mengambil alih panel worker.
-- Pemulihan akun dari limit diketahui secara manual oleh pengguna atau Lead.
+- Tugas yang sudah dialihkan tidak kembali ke agent asal saat agent itu pulih.
 - Wilayah tanggung jawab yang dipinjam saat pengalihan berakhir ketika tugas selesai.
 - Tugas Terhambat kembali Dikerjakan bila penerima lamanya pulih sebelum dialihkan.
 - Tidak ada snapshot baru bila tidak ada perubahan, dan agent tanpa tugas aktif memakai
