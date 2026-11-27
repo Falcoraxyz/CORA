@@ -431,20 +431,69 @@ Dibuat dengan `figcraft-cli` 0.18.1 ([storytold/figcraft](https://github.com/sto
 
 ![Mockup jendela utama TeamDeck](design/teamdeck-main.png)
 
+### 12.1 Layar yang tersedia
+
+Sembilan layar 1440 × 900 dalam satu berkas. Semua warna terikat ke variabel §8, sehingga mode Light cukup diganti per frame.
+
+| Layar | Isi | Rujukan |
+| --- | --- | --- |
+| [`01-workspace-dark`](design/screens/01-workspace-dark.png) | Jendela utama: roster, panel Lead dan worker, banner limit, sidebar kanan | §4 |
+| [`02-workspace-light`](design/screens/02-workspace-light.png) | Layar yang sama dengan token Light | §8 |
+| [`03-tugas-dark`](design/screens/03-tugas-dark.png) | Papan tugas enam kolom | §4.6 |
+| [`04-aktivitas-dark`](design/screens/04-aktivitas-dark.png) | Ringkasan hari ini, waktu kerja, riwayat limit, status agent | §4.6 |
+| [`05-review-dark`](design/screens/05-review-dark.png) | Daftar branch agent, diff, hasil reviewer, persetujuan merge | §4.6 |
+| [`06-wizard-agent-dark`](design/screens/06-wizard-agent-dark.png) | Dialog tambah agent, langkah 3 dari 7 | §4.6 |
+| [`07-pengaturan-dark`](design/screens/07-pengaturan-dark.png) | Tema, ukuran font, gerak, tombol awalan TUI | §4.6 |
+| [`08-status-dan-dialog-dark`](design/screens/08-status-dan-dialog-dark.png) | Legenda delapan status, teks simpan per keadaan, dialog persetujuan | §6, §7.1 |
+| [`09-tui-mvp-dark`](design/screens/09-tui-mvp-dark.png) | Tata letak TUI MVP | §5 |
+
+### 12.2 Berkas
+
 | Berkas | Isi |
 | --- | --- |
-| [`design/teamdeck.figcraft`](design/teamdeck.figcraft) | Sumber desain: mockup 1440 × 900 dan variabel warna mode Dark dan Light |
-| [`design/teamdeck-main.png`](design/teamdeck-main.png) | Render mockup (Dark) |
+| [`design/teamdeck.figcraft`](design/teamdeck.figcraft) | Sumber desain: sembilan layar dan variabel warna mode Dark dan Light |
+| [`design/screens/`](design/screens) | Render PNG tiap layar |
+| [`design/teamdeck-main.png`](design/teamdeck-main.png) | Salinan layar 01 untuk dokumen ini |
 | [`design/tokens.css`](design/tokens.css) | Token §8 sebagai CSS custom properties |
 | [`design/tokens.variables.json`](design/tokens.variables.json) | Token dalam JSON variabel |
 | [`design/script.json`](design/script.json) | Langkah FigCraft, dihasilkan `design/gen.py` dari tabel token §8 |
 
-Batas mockup: statis dan hanya tema Dark; status digambar sebagai titik warna dengan label, belum bentuk ikon §6; rail memakai huruf sebagai pengganti ikon; teks bergantung pada font yang terpasang.
+### 12.3 Yang diterapkan dari skill ui-ux-pro-max
+
+Skill [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) dipasang di `.claude/skills/ui-ux-pro-max`. Pencarian desain-sistemnya dipakai sebagai pemeriksa, bukan pengganti token §8: palet dan pola halaman yang disarankannya (pola landing FAQ dan palet slate generik) tidak cocok untuk aplikasi desktop ini, jadi tidak dipakai. Yang diterapkan:
+
+- Status tidak hanya warna: delapan bentuk ikon berbeda ditambah label teks (layar 08). Diff memakai tanda `+` dan `−` selain warna latar.
+- Ikon berbentuk vektor, bukan huruf atau emoji. Rail kini memakai ikon sederhana; di implementasi diganti set Lucide sesuai §9.6.
+- Label field selalu terlihat (layar 06), bukan hanya placeholder.
+- Aksi berisiko meminta persetujuan dengan fokus awal pada Tolak (layar 08).
+- Fokus terlihat: cincin `ring` pada panel aktif, kolom input, dan tombol fokus.
+- Opsi hemat gerak tersedia di Pengaturan (layar 07).
+- Mode Light ditinjau terpisah (layar 02), bukan hanya membalik warna.
+
+### 12.4 Kontras
+
+Rasio dihitung dari token §8 terhadap `background` dan `panel`. Semua pasangan teks dan ikon status memenuhi 4,5:1.
+
+| Mode | Terendah | Pasangan |
+| --- | --- | --- |
+| Dark | 5,51 | `idle` di atas `panel` |
+| Light | 4,65 | `idle` di atas `panel` |
+
+`foreground` di atas `background`: 16,27 (Dark) dan 17,99 (Light). `muted` di atas `accent` (teks pada kartu terpilih): 5,87 dan 5,42.
+
+### 12.5 Batas
+
+- Mockup statis; animasi (cincin berputar, transisi panel) belum digambar.
+- Layar 02 hanya mewakili Light; layar 03 sampai 09 hanya dalam Dark. Token Light sudah ada, jadi layar lain tinggal diberi mode Light.
+- Font produksi (Geist atau Segoe UI untuk teks, Cascadia Code untuk terminal) tidak terpasang di lingkungan render. Mockup memakai Inter dan DejaVu Sans Mono sebagai pengganti, jadi lebar teks bisa sedikit berbeda.
+- Isi terminal dan data (nama tugas, hash commit) adalah contoh.
+- Ikon rail adalah gambar sederhana, bukan Lucide asli.
 
 Buat ulang dari folder `design/`:
 
 ```bash
 python3 gen.py
 figcraft-cli run script.json --out teamdeck.figcraft
-figcraft-cli render teamdeck.figcraft -o teamdeck-main.png
+figcraft-cli export teamdeck.figcraft -o screens
+cp screens/01-workspace-dark.png teamdeck-main.png
 ```
