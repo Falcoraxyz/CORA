@@ -11,6 +11,13 @@ bagian C, tunduk pada .specify/memory/constitution.md v1.0.0. Tulis dalam bahasa
 rujuk ID F-01 sampai F-14. Temuan di DESIGN.md §11 diperlakukan sebagai hal yang perlu
 diklarifikasi bila belum diputuskan."
 
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: Dengan cara apa MVP mengenali berkas rahasia agar tidak ikut commit? → A: Dari nama berkas,
+  ditambah pola isi untuk private key dan format token yang umum.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Menjalankan beberapa agent dengan login terpisah (Priority: P1)
@@ -66,8 +73,9 @@ Lead bekerja.
    progres belum tersimpan beserta alasannya.
 4. **Given** agent yang limit tidak merespons, **When** catatan serah terima dibuat, **Then**
    catatan tetap tersusun dari fakta git dan sistem, dengan seluruh bagian pada FR-019.
-5. **Given** ada berkas `.env` atau berkas auth yang berubah, **When** snapshot dibuat, **Then**
-   berkas itu tidak ikut dan pengguna diberi tahu.
+5. **Given** ada perubahan pada berkas `.env`, berkas auth, atau berkas yang isinya cocok dengan
+   pola private key atau token umum, **When** snapshot dibuat, **Then** berkas itu tidak ikut dan
+   pengguna diberi tahu.
 6. **Given** progres worker sudah tersimpan, **When** Lead menyarankan penerima dan pengguna
    menyetujui, **Then** tugas dialihkan dan penerima mulai dari hasil snapshot dan catatan serah
    terima.
@@ -181,6 +189,7 @@ di vault.
   tersimpan.
 - Berkas rahasia yang sudah terlanjur terlacak berubah: perubahannya tidak ikut, dan pengguna
   diperingatkan.
+- Rahasia yang nama berkas dan isinya tidak cocok dengan pola mana pun tidak dijamin tertangkap.
 - Tidak ada worker lain yang siap menerima tugas: tugas menunggu, progres tetap tersimpan.
 - Lead yang kena limit: progresnya disimpan seperti agent lain dan pengguna diberi tahu. MVP
   tidak mengangkat Lead pengganti. Tugas tidak bisa ditandai selesai sampai Lead pulih, tetapi
@@ -269,9 +278,10 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 
 **Keamanan dan ketahanan**
 
-- **FR-024**: `.env`, berkas auth, dan secret umum MUST NOT masuk commit mana pun, dan MUST NOT
-  ditulis ke log, vault, atau pesan antar agent. Berkas yang dikecualikan MUST diberitahukan.
-  (F-12, Constitution V)
+- **FR-024**: Sistem MUST mengenali rahasia dari nama berkas (`.env`, berkas auth, berkas kunci)
+  dan dari pola isi untuk private key serta format token yang umum. Berkas yang dikenali MUST NOT
+  masuk commit mana pun, dan teks yang cocok dengan pola MUST NOT ditulis ke log, vault, atau
+  pesan antar agent. Berkas yang dikecualikan MUST diberitahukan. (F-12, Constitution V)
 - **FR-025**: Berkas auth dan data profil MUST hanya bisa dibaca akun Windows pengguna.
   (PRD A5)
 - **FR-026**: Agent, tugas, pesan, dan checkpoint MUST tersimpan dan pulih saat aplikasi dibuka
@@ -304,8 +314,9 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   yang tertimpa atau tertukar. (PRD A1)
 - **SC-003**: Dalam 10 dari 10 simulasi limit, progres tersimpan, catatan serah terima ada, dan
   worker lain dapat melanjutkan tanpa pengguna menjelaskan ulang tugasnya. (PRD A1)
-- **SC-004**: Dalam uji dengan berkas rahasia yang sengaja ditanam, tidak ada satu pun yang masuk
-  commit, log, vault, atau pesan. (F-12)
+- **SC-004**: Dalam uji dengan rahasia yang sengaja ditanam, baik yang dikenali dari nama berkas
+  maupun dari pola isi yang didukung, tidak ada satu pun yang masuk commit, log, vault, atau
+  pesan. (F-12)
 - **SC-005**: Setelah tutup paksa pada setiap langkah penyimpanan, semua data yang sudah
   dilaporkan tersimpan dapat dipulihkan, dan tidak ada pemberitahuan "tersimpan" yang keliru.
   (F-14)
