@@ -19,6 +19,8 @@ diklarifikasi bila belum diputuskan."
   ditambah pola isi untuk private key dan format token yang umum.
 - Q: Worker mana yang boleh menerima tugas yang dialihkan saat sebuah akun kena limit? → A: Worker
   tanpa tugas aktif yang rolenya boleh mengedit; wilayah tanggung jawab ikut pindah sementara.
+- Q: Kapan pengguna boleh memilih sendiri worker penerima tanpa menunggu saran Lead? → A: Kapan
+  saja; saran Lead hanya bantuan.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,8 +88,8 @@ Lead bekerja.
    `wip/<agent>/<task>`, sementara branch, index, dan berkas kerja agent tidak berubah.
 8. **Given** Lead sudah menyarankan penerima, **When** pengguna belum menyetujui, **Then** tugas
    tidak dialihkan.
-9. **Given** Lead tidak merespons, **When** pengguna memilih sendiri penerimanya, **Then** tugas
-   dialihkan tanpa menunggu saran.
+9. **Given** worker kena limit, dengan atau tanpa saran Lead, **When** pengguna memilih sendiri
+   penerimanya, **Then** tugas dialihkan tanpa menunggu saran.
 10. **Given** worker yang punya tugas aktif atau rolenya tidak boleh mengedit, **When** penerima
     disarankan atau dipilih, **Then** worker itu tidak bisa dijadikan penerima.
 11. **Given** tugas sudah dialihkan, **When** penerima mengubah berkas di wilayah tanggung jawab
@@ -276,8 +278,9 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - **FR-021**: Sistem MUST melaporkan setiap langkah penyimpanan yang gagal dan MUST menampilkan
   "tersimpan" hanya setelah ada hash commit. (Constitution II, VI)
 - **FR-022**: Setelah worker kena limit, pekerjaannya MUST dapat dialihkan ke worker lain dari
-  hasil snapshot, atau ditunggu sampai agent pulih. Lead menyarankan dan pengguna menyetujui
-  sebelum tugas dialihkan. Bila Lead tidak merespons, pengguna MUST dapat memilih sendiri.
+  hasil snapshot, atau ditunggu sampai agent pulih. Tugas MUST NOT dialihkan tanpa persetujuan
+  atau pilihan pengguna. Lead dapat menyarankan penerima, dan pengguna MUST dapat menyetujui
+  saran itu atau memilih sendiri kapan saja.
   Penerima MUST worker tanpa tugas aktif yang rolenya boleh mengedit. Wilayah tanggung jawab
   agent asal berlaku juga bagi penerima sampai tugas itu selesai. (PRD C1 butir 6 dan 7,
   Constitution I)
@@ -373,9 +376,8 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - Lead yang menandai tugas selesai. PRD A2 butir 6 dan C4 belum memuat kemampuan ini.
 - Titik aman: commit di branch agent saat tugas selesai, ditambah snapshot `wip` pada tiap
   checkpoint berkala. PRD A2 butir 9 belum mendefinisikan titik aman.
-- Pengalihan saat limit: Lead menyarankan, pengguna menyetujui. PRD C1 butir 6 ("Lead ...
-  memilih") perlu disesuaikan.
-- Turunan dari Constitution I: bila Lead tidak merespons, pengguna memilih sendiri penerimanya.
+- Pengalihan saat limit: Lead menyarankan dan pengguna memutuskan. Pengguna boleh memilih sendiri
+  kapan saja. PRD C1 butir 6 ("Lead ... memilih") perlu disesuaikan.
 
 **Di luar cakupan MVP** (PRD A2)
 
