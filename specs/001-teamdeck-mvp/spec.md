@@ -17,6 +17,8 @@ diklarifikasi bila belum diputuskan."
 
 - Q: Dengan cara apa MVP mengenali berkas rahasia agar tidak ikut commit? → A: Dari nama berkas,
   ditambah pola isi untuk private key dan format token yang umum.
+- Q: Worker mana yang boleh menerima tugas yang dialihkan saat sebuah akun kena limit? → A: Worker
+  tanpa tugas aktif yang rolenya boleh mengedit; wilayah tanggung jawab ikut pindah sementara.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -86,6 +88,10 @@ Lead bekerja.
    tidak dialihkan.
 9. **Given** Lead tidak merespons, **When** pengguna memilih sendiri penerimanya, **Then** tugas
    dialihkan tanpa menunggu saran.
+10. **Given** worker yang punya tugas aktif atau rolenya tidak boleh mengedit, **When** penerima
+    disarankan atau dipilih, **Then** worker itu tidak bisa dijadikan penerima.
+11. **Given** tugas sudah dialihkan, **When** penerima mengubah berkas di wilayah tanggung jawab
+    agent asal sebelum tugas selesai, **Then** perubahan itu tidak ditandai sebagai pelanggaran.
 
 ---
 
@@ -190,7 +196,8 @@ di vault.
 - Berkas rahasia yang sudah terlanjur terlacak berubah: perubahannya tidak ikut, dan pengguna
   diperingatkan.
 - Rahasia yang nama berkas dan isinya tidak cocok dengan pola mana pun tidak dijamin tertangkap.
-- Tidak ada worker lain yang siap menerima tugas: tugas menunggu, progres tetap tersimpan.
+- Tidak ada worker tanpa tugas aktif yang rolenya boleh mengedit: tugas menunggu, progres tetap
+  tersimpan.
 - Lead yang kena limit: progresnya disimpan seperti agent lain dan pengguna diberi tahu. MVP
   tidak mengangkat Lead pengganti. Tugas tidak bisa ditandai selesai sampai Lead pulih, tetapi
   checkpoint berkala tetap berjalan dan pengguna bisa mengalihkan tugas worker sendiri.
@@ -234,8 +241,8 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   agent, dan pola pengenalnya MUST bisa diperbarui tanpa membuat ulang aplikasi. (F-04, PRD C7)
 - **FR-009**: Status MUST dibedakan dengan bentuk ikon dan label teks. Status yang tidak pasti
   MUST tampil sebagai "Tak terverifikasi". (Constitution VI)
-- **FR-010**: Sistem MUST menandai perubahan berkas worker di luar wilayah tanggung jawabnya.
-  (F-11)
+- **FR-010**: Sistem MUST menandai perubahan berkas worker di luar wilayah tanggung jawabnya,
+  termasuk wilayah yang sedang dipinjam lewat pengalihan tugas (FR-022). (F-11)
 
 **Lead dan koordinasi**
 
@@ -270,7 +277,9 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - **FR-022**: Setelah worker kena limit, pekerjaannya MUST dapat dialihkan ke worker lain dari
   hasil snapshot, atau ditunggu sampai agent pulih. Lead menyarankan dan pengguna menyetujui
   sebelum tugas dialihkan. Bila Lead tidak merespons, pengguna MUST dapat memilih sendiri.
-  (PRD C1 butir 6 dan 7, Constitution I)
+  Penerima MUST worker tanpa tugas aktif yang rolenya boleh mengedit. Wilayah tanggung jawab
+  agent asal berlaku juga bagi penerima sampai tugas itu selesai. (PRD C1 butir 6 dan 7,
+  Constitution I)
 - **FR-023**: Saat tugas ditandai selesai, sistem MUST membuat commit di branch agent. Pada
   setiap checkpoint berkala, sistem MUST menyimpan snapshot ke `wip/<agent>/<task>` tanpa
   mengubah branch, index, atau berkas kerja agent. Sistem MUST NOT membuat commit otomatis di
@@ -352,6 +361,7 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   tersendiri baru ada di versi Full.
 - Arahan Lead ditahan selama pengguna mengambil alih panel worker.
 - Pemulihan akun dari limit diketahui secara manual oleh pengguna atau Lead.
+- Wilayah tanggung jawab yang dipinjam saat pengalihan berakhir ketika tugas selesai.
 - Tidak ada snapshot baru bila tidak ada perubahan, dan agent tanpa tugas aktif memakai
   `wip/<agent>/tanpa-tugas`.
 - Angka 10 simulasi (SC-003), 5 kali buka-tutup (SC-002), dan 200 milidetik (SC-008) adalah
