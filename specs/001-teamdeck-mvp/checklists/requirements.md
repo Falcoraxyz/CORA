@@ -13,18 +13,18 @@
 
 ## Requirement Completeness
 
-- [ ] No [NEEDS CLARIFICATION] markers remain
-- [ ] Requirements are testable and unambiguous
+- [x] No [NEEDS CLARIFICATION] markers remain
+- [x] Requirements are testable and unambiguous
 - [x] Success criteria are measurable
 - [x] Success criteria are technology-agnostic (no implementation details)
-- [ ] All acceptance scenarios are defined
+- [x] All acceptance scenarios are defined
 - [x] Edge cases are identified
 - [x] Scope is clearly bounded
 - [x] Dependencies and assumptions identified
 
 ## Feature Readiness
 
-- [ ] All functional requirements have clear acceptance criteria
+- [x] All functional requirements have clear acceptance criteria
 - [x] User scenarios cover primary flows
 - [x] Feature meets measurable outcomes defined in Success Criteria
 - [x] No implementation details leak into specification
@@ -32,8 +32,10 @@
 ## Notes
 
 - Items marked incomplete require spec updates before `/speckit-clarify` or `/speckit-plan`
-- Four items are open for one reason: FR-015 (who marks a task done), FR-022 (who decides a
-  handover) and FR-023 (what a safe point is) await the project owner's answers.
+- 2026-11-27: the project owner answered the three open questions (FR-015, FR-022, FR-023). The
+  four items that depended on them now pass.
+- FR-022 also lets the user pick the recipient when the Lead does not respond. This follows from
+  constitution principle I and was not one of the offered answers.
 - opencode, git, Obsidian and Windows are named because they are part of the product being
   specified, not implementation choices. A reader needs basic git knowledge.
 - "Feature meets measurable outcomes" means the stories and requirements address each success
