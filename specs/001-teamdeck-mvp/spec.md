@@ -21,6 +21,8 @@ diklarifikasi bila belum diputuskan."
   tanpa tugas aktif yang rolenya boleh mengedit; wilayah tanggung jawab ikut pindah sementara.
 - Q: Kapan pengguna boleh memilih sendiri worker penerima tanpa menunggu saran Lead? → A: Kapan
   saja; saran Lead hanya bantuan.
+- Q: Status apa saja yang bisa dimiliki sebuah tugas di MVP? → A: Antre, Dikerjakan, Terhambat
+  (penerimanya kena limit atau error), dan Selesai. Tugas aktif berarti Dikerjakan atau Terhambat.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -94,6 +96,8 @@ Lead bekerja.
     disarankan atau dipilih, **Then** worker itu tidak bisa dijadikan penerima.
 11. **Given** tugas sudah dialihkan, **When** penerima mengubah berkas di wilayah tanggung jawab
     agent asal sebelum tugas selesai, **Then** perubahan itu tidak ditandai sebagai pelanggaran.
+12. **Given** tugas berstatus Dikerjakan, **When** penerimanya kena limit atau error, **Then**
+    status tugas menjadi Terhambat, dan kembali Dikerjakan setelah dialihkan ke penerima baru.
 
 ---
 
@@ -198,8 +202,8 @@ di vault.
 - Berkas rahasia yang sudah terlanjur terlacak berubah: perubahannya tidak ikut, dan pengguna
   diperingatkan.
 - Rahasia yang nama berkas dan isinya tidak cocok dengan pola mana pun tidak dijamin tertangkap.
-- Tidak ada worker tanpa tugas aktif yang rolenya boleh mengedit: tugas menunggu, progres tetap
-  tersimpan.
+- Tidak ada worker tanpa tugas aktif yang rolenya boleh mengedit: tugas tetap Terhambat dan
+  menunggu, progres tetap tersimpan.
 - Lead yang kena limit: progresnya disimpan seperti agent lain dan pengguna diberi tahu. MVP
   tidak mengangkat Lead pengganti. Tugas tidak bisa ditandai selesai sampai Lead pulih, tetapi
   checkpoint berkala tetap berjalan dan pengguna bisa mengalihkan tugas worker sendiri.
@@ -257,6 +261,11 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - **FR-013**: Informasi status worker dan checkpoint untuk Lead MUST memuat branch, commit
   terakhir, dan ringkasan perubahan. (PRD A1 butir 4)
 - **FR-014**: Arahan Lead ke worker MUST disampaikan lewat aplikasi dan dicatat. (F-10)
+- **FR-029**: Setiap tugas MUST berstatus Antre, Dikerjakan, Terhambat, atau Selesai. Tugas baru
+  berstatus Antre. Sistem mengubahnya menjadi Dikerjakan saat ditugaskan atau dialihkan, menjadi
+  Terhambat saat penerimanya kena limit atau error, dan kembali Dikerjakan saat penerima itu
+  pulih. Hanya Lead yang menandainya Selesai. Tugas aktif adalah tugas berstatus Dikerjakan atau
+  Terhambat. (PRD C3, C4)
 
 **Checkpoint, limit, dan serah terima**
 
@@ -310,7 +319,7 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - **Agent**: satu panel opencode; punya nama, role, fokus, wilayah tanggung jawab, skills, model,
   profil, salinan kerja, dan status.
 - **Role**: templat instruksi, skills, dan izin (Lead, Coder, Reviewer, Tester, Docs).
-- **Tugas**: judul, deskripsi, status, penerima, dan ketergantungan.
+- **Tugas**: judul, deskripsi, status (lihat FR-029), penerima, dan ketergantungan.
 - **Pesan**: arahan dari satu pihak ke pihak lain beserta waktunya.
 - **Checkpoint**: catatan progres satu agent untuk satu tugas: branch, commit, alasan, waktu, dan
   tautan serah terima.
@@ -366,6 +375,7 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - Arahan Lead ditahan selama pengguna mengambil alih panel worker.
 - Pemulihan akun dari limit diketahui secara manual oleh pengguna atau Lead.
 - Wilayah tanggung jawab yang dipinjam saat pengalihan berakhir ketika tugas selesai.
+- Tugas Terhambat kembali Dikerjakan bila penerima lamanya pulih sebelum dialihkan.
 - Tidak ada snapshot baru bila tidak ada perubahan, dan agent tanpa tugas aktif memakai
   `wip/<agent>/tanpa-tugas`.
 - Angka 10 simulasi (SC-003), 5 kali buka-tutup (SC-002), dan 200 milidetik (SC-008) adalah
@@ -378,6 +388,8 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   checkpoint berkala. PRD A2 butir 9 belum mendefinisikan titik aman.
 - Pengalihan saat limit: Lead menyarankan dan pengguna memutuskan. Pengguna boleh memilih sendiri
   kapan saja. PRD C1 butir 6 ("Lead ... memilih") perlu disesuaikan.
+- Status tugas MVP ada empat. DESIGN.md §9.4 dan mockup papan tugas memuat enam status, jadi
+  DESIGN.md perlu menandai Ditugaskan dan Review sebagai bagian versi Full.
 
 **Di luar cakupan MVP** (PRD A2)
 
