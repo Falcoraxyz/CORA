@@ -11,6 +11,22 @@ bagian C, tunduk pada .specify/memory/constitution.md v1.0.0. Tulis dalam bahasa
 rujuk ID F-01 sampai F-14. Temuan di DESIGN.md §11 diperlakukan sebagai hal yang perlu
 diklarifikasi bila belum diputuskan."
 
+## Clarifications
+
+### Session 2026-11-27
+
+- Q: Dengan cara apa MVP mengenali berkas rahasia agar tidak ikut commit? → A: Dari nama berkas,
+  ditambah pola isi untuk private key dan format token yang umum.
+- Q: Worker mana yang boleh menerima tugas yang dialihkan saat sebuah akun kena limit? → A: Worker
+  tanpa tugas aktif yang rolenya boleh mengedit; wilayah tanggung jawab ikut pindah sementara.
+- Q: Kapan pengguna boleh memilih sendiri worker penerima tanpa menunggu saran Lead? → A: Kapan
+  saja; saran Lead hanya bantuan.
+- Q: Status apa saja yang bisa dimiliki sebuah tugas di MVP? → A: Antre, Dikerjakan, Terhambat
+  (penerimanya kena limit atau error), dan Selesai. Tugas aktif berarti Dikerjakan atau Terhambat.
+- Q: Bagaimana status "kena limit" sebuah agent dicabut, termasuk bila deteksinya salah? → A:
+  Otomatis saat keluaran agent menunjukkan ia bekerja lagi, dan pengguna juga bisa mencabutnya
+  manual.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Menjalankan beberapa agent dengan login terpisah (Priority: P1)
@@ -40,6 +56,8 @@ aplikasi, buka lagi, dan pastikan tiap panel masih memakai akunnya sendiri.
    **Then** skills dan instruksi role itu tersedia di profilnya.
 6. **Given** profil agent sudah dibuat, **When** akun Windows lain mencoba membaca berkas auth
    atau data profil, **Then** akses ditolak.
+7. **Given** repo yang `.gitignore`-nya belum mengecualikan berkas rahasia yang dikenal, **When**
+   workspace disiapkan, **Then** pengecualian ditambahkan tanpa menghapus aturan yang ada.
 
 ---
 
@@ -66,8 +84,9 @@ Lead bekerja.
    progres belum tersimpan beserta alasannya.
 4. **Given** agent yang limit tidak merespons, **When** catatan serah terima dibuat, **Then**
    catatan tetap tersusun dari fakta git dan sistem, dengan seluruh bagian pada FR-019.
-5. **Given** ada berkas `.env` atau berkas auth yang berubah, **When** snapshot dibuat, **Then**
-   berkas itu tidak ikut dan pengguna diberi tahu.
+5. **Given** ada perubahan pada berkas `.env`, berkas auth, atau berkas yang isinya cocok dengan
+   pola private key atau token umum, **When** snapshot dibuat, **Then** berkas itu tidak ikut dan
+   pengguna diberi tahu.
 6. **Given** progres worker sudah tersimpan, **When** Lead menyarankan penerima dan pengguna
    menyetujui, **Then** tugas dialihkan dan penerima mulai dari hasil snapshot dan catatan serah
    terima.
@@ -76,8 +95,16 @@ Lead bekerja.
    `wip/<agent>/<task>`, sementara branch, index, dan berkas kerja agent tidak berubah.
 8. **Given** Lead sudah menyarankan penerima, **When** pengguna belum menyetujui, **Then** tugas
    tidak dialihkan.
-9. **Given** Lead tidak merespons, **When** pengguna memilih sendiri penerimanya, **Then** tugas
-   dialihkan tanpa menunggu saran.
+9. **Given** worker kena limit, dengan atau tanpa saran Lead, **When** pengguna memilih sendiri
+   penerimanya, **Then** tugas dialihkan tanpa menunggu saran.
+10. **Given** worker yang punya tugas aktif atau rolenya tidak boleh mengedit, **When** penerima
+    disarankan atau dipilih, **Then** worker itu tidak bisa dijadikan penerima.
+11. **Given** tugas sudah dialihkan, **When** penerima mengubah berkas di wilayah tanggung jawab
+    agent asal sebelum tugas selesai, **Then** perubahan itu tidak ditandai sebagai pelanggaran.
+12. **Given** tugas berstatus Dikerjakan, **When** penerimanya kena limit atau error, **Then**
+    status tugas menjadi Terhambat, dan kembali Dikerjakan setelah dialihkan ke penerima baru.
+13. **Given** sebuah langkah penyimpanan gagal, **When** pengguna membuka berkas log, **Then**
+    kegagalan itu tercatat tanpa memuat rahasia.
 
 ---
 
@@ -131,6 +158,10 @@ butir 4).
    terdeteksi, **Then** pelanggaran ditandai beserta berkasnya.
 4. **Given** teks pemberitahuan limit berubah, **When** pengguna memperbarui pola pengenal dan
    membuka ulang workspace, **Then** limit dikenali tanpa membuat ulang aplikasi.
+5. **Given** agent berstatus kena limit, **When** keluarannya menunjukkan ia bekerja lagi,
+   **Then** status limit dicabut otomatis.
+6. **Given** agent berstatus kena limit, **When** pengguna mencabutnya manual, **Then** status
+   tampil "Tak terverifikasi" sampai ada sinyal baru.
 
 ---
 
@@ -181,10 +212,15 @@ di vault.
   tersimpan.
 - Berkas rahasia yang sudah terlanjur terlacak berubah: perubahannya tidak ikut, dan pengguna
   diperingatkan.
-- Tidak ada worker lain yang siap menerima tugas: tugas menunggu, progres tetap tersimpan.
+- Rahasia yang nama berkas dan isinya tidak cocok dengan pola mana pun tidak dijamin tertangkap.
+- Tidak ada worker tanpa tugas aktif yang rolenya boleh mengedit: tugas tetap Terhambat dan
+  menunggu, progres tetap tersimpan.
 - Lead yang kena limit: progresnya disimpan seperti agent lain dan pengguna diberi tahu. MVP
   tidak mengangkat Lead pengganti. Tugas tidak bisa ditandai selesai sampai Lead pulih, tetapi
   checkpoint berkala tetap berjalan dan pengguna bisa mengalihkan tugas worker sendiri.
+- Deteksi limit ternyata salah: snapshot yang sudah dibuat tidak mengubah pekerjaan agent, dan
+  status limit bisa dicabut.
+- Agent pulih setelah tugasnya dialihkan: tugas tetap pada penerima baru.
 - Tidak ada perubahan sejak snapshot terakhir: checkpoint tetap tercatat tanpa snapshot baru.
 - Agent punya perubahan tetapi tidak punya tugas aktif: snapshot disimpan di
   `wip/<agent>/tanpa-tugas`.
@@ -225,8 +261,12 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   agent, dan pola pengenalnya MUST bisa diperbarui tanpa membuat ulang aplikasi. (F-04, PRD C7)
 - **FR-009**: Status MUST dibedakan dengan bentuk ikon dan label teks. Status yang tidak pasti
   MUST tampil sebagai "Tak terverifikasi". (Constitution VI)
+- **FR-030**: Status kena limit MUST dicabut otomatis saat keluaran agent menunjukkan ia bekerja
+  lagi, dan pengguna MUST dapat mencabutnya manual. Setelah dicabut manual, status tampil "Tak
+  terverifikasi" sampai ada sinyal baru. (F-04, Constitution VI)
 - **FR-010**: Sistem MUST menandai perubahan berkas worker di luar wilayah tanggung jawabnya.
-  (F-11)
+  Wilayah yang dipinjam lewat pengalihan tugas (FR-022) dihitung sebagai wilayah tanggung
+  jawabnya. (F-11)
 
 **Lead dan koordinasi**
 
@@ -238,6 +278,11 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - **FR-013**: Informasi status worker dan checkpoint untuk Lead MUST memuat branch, commit
   terakhir, dan ringkasan perubahan. (PRD A1 butir 4)
 - **FR-014**: Arahan Lead ke worker MUST disampaikan lewat aplikasi dan dicatat. (F-10)
+- **FR-029**: Setiap tugas MUST berstatus Antre, Dikerjakan, Terhambat, atau Selesai. Tugas baru
+  berstatus Antre. Sistem mengubahnya menjadi Dikerjakan saat ditugaskan atau dialihkan, menjadi
+  Terhambat saat penerimanya kena limit atau error, dan kembali Dikerjakan saat penerima itu
+  pulih. Hanya Lead yang menandainya Selesai. Tugas aktif adalah tugas berstatus Dikerjakan atau
+  Terhambat. (PRD C3, C4)
 
 **Checkpoint, limit, dan serah terima**
 
@@ -259,9 +304,12 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - **FR-021**: Sistem MUST melaporkan setiap langkah penyimpanan yang gagal dan MUST menampilkan
   "tersimpan" hanya setelah ada hash commit. (Constitution II, VI)
 - **FR-022**: Setelah worker kena limit, pekerjaannya MUST dapat dialihkan ke worker lain dari
-  hasil snapshot, atau ditunggu sampai agent pulih. Lead menyarankan dan pengguna menyetujui
-  sebelum tugas dialihkan. Bila Lead tidak merespons, pengguna MUST dapat memilih sendiri.
-  (PRD C1 butir 6 dan 7, Constitution I)
+  hasil snapshot, atau ditunggu sampai agent pulih. Tugas MUST NOT dialihkan tanpa persetujuan
+  atau pilihan pengguna. Lead dapat menyarankan penerima, dan pengguna MUST dapat menyetujui
+  saran itu atau memilih sendiri kapan saja.
+  Penerima MUST worker tanpa tugas aktif yang rolenya boleh mengedit. Wilayah tanggung jawab
+  agent asal berlaku juga bagi penerima sampai tugas itu selesai. (PRD C1 butir 6 dan 7,
+  Constitution I)
 - **FR-023**: Saat tugas ditandai selesai, sistem MUST membuat commit di branch agent. Pada
   setiap checkpoint berkala, sistem MUST menyimpan snapshot ke `wip/<agent>/<task>` tanpa
   mengubah branch, index, atau berkas kerja agent. Sistem MUST NOT membuat commit otomatis di
@@ -269,11 +317,16 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 
 **Keamanan dan ketahanan**
 
-- **FR-024**: `.env`, berkas auth, dan secret umum MUST NOT masuk commit mana pun, dan MUST NOT
-  ditulis ke log, vault, atau pesan antar agent. Berkas yang dikecualikan MUST diberitahukan.
-  (F-12, Constitution V)
+- **FR-024**: Sistem MUST mengenali rahasia dari nama berkas (`.env`, berkas auth, berkas kunci)
+  dan dari pola isi untuk private key serta format token yang umum. Berkas yang dikenali MUST NOT
+  masuk commit mana pun, dan teks yang cocok dengan pola MUST NOT ditulis ke log, vault, atau
+  pesan antar agent. Berkas yang dikecualikan MUST diberitahukan. (F-12, Constitution V)
 - **FR-025**: Berkas auth dan data profil MUST hanya bisa dibaca akun Windows pengguna.
   (PRD A5)
+- **FR-031**: Sistem MUST menambahkan pengecualian untuk berkas rahasia yang dikenal ke
+  `.gitignore` secara otomatis, tanpa menghapus aturan yang sudah ada. (PRD bagian 6 dan C7)
+- **FR-032**: Sistem MUST mencatat kejadian dan kegagalan ke berkas log tanpa memuat rahasia.
+  (PRD bagian 6, Constitution V)
 - **FR-026**: Agent, tugas, pesan, dan checkpoint MUST tersimpan dan pulih saat aplikasi dibuka
   ulang, termasuk setelah ditutup paksa. (F-14)
 - **FR-027**: Sistem MUST NOT melakukan merge ke `main`, push paksa, penghapusan salinan kerja,
@@ -287,7 +340,7 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - **Agent**: satu panel opencode; punya nama, role, fokus, wilayah tanggung jawab, skills, model,
   profil, salinan kerja, dan status.
 - **Role**: templat instruksi, skills, dan izin (Lead, Coder, Reviewer, Tester, Docs).
-- **Tugas**: judul, deskripsi, status, penerima, dan ketergantungan.
+- **Tugas**: judul, deskripsi, status (lihat FR-029), penerima, dan ketergantungan.
 - **Pesan**: arahan dari satu pihak ke pihak lain beserta waktunya.
 - **Checkpoint**: catatan progres satu agent untuk satu tugas: branch, commit, alasan, waktu, dan
   tautan serah terima.
@@ -304,8 +357,9 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
   yang tertimpa atau tertukar. (PRD A1)
 - **SC-003**: Dalam 10 dari 10 simulasi limit, progres tersimpan, catatan serah terima ada, dan
   worker lain dapat melanjutkan tanpa pengguna menjelaskan ulang tugasnya. (PRD A1)
-- **SC-004**: Dalam uji dengan berkas rahasia yang sengaja ditanam, tidak ada satu pun yang masuk
-  commit, log, vault, atau pesan. (F-12)
+- **SC-004**: Dalam uji dengan rahasia yang sengaja ditanam, baik yang dikenali dari nama berkas
+  maupun dari pola isi yang didukung, tidak ada satu pun yang masuk commit, log, vault, atau
+  pesan. (F-12)
 - **SC-005**: Setelah tutup paksa pada setiap langkah penyimpanan, semua data yang sudah
   dilaporkan tersimpan dapat dipulihkan, dan tidak ada pemberitahuan "tersimpan" yang keliru.
   (F-14)
@@ -340,7 +394,9 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - Fakta git untuk Lead disertakan pada status worker dan checkpoint, karena kemampuan status git
   tersendiri baru ada di versi Full.
 - Arahan Lead ditahan selama pengguna mengambil alih panel worker.
-- Pemulihan akun dari limit diketahui secara manual oleh pengguna atau Lead.
+- Tugas yang sudah dialihkan tidak kembali ke agent asal saat agent itu pulih.
+- Wilayah tanggung jawab yang dipinjam saat pengalihan berakhir ketika tugas selesai.
+- Tugas Terhambat kembali Dikerjakan bila penerima lamanya pulih sebelum dialihkan.
 - Tidak ada snapshot baru bila tidak ada perubahan, dan agent tanpa tugas aktif memakai
   `wip/<agent>/tanpa-tugas`.
 - Angka 10 simulasi (SC-003), 5 kali buka-tutup (SC-002), dan 200 milidetik (SC-008) adalah
@@ -351,9 +407,10 @@ Rujukan dalam kurung menunjuk PRD atau constitution.
 - Lead yang menandai tugas selesai. PRD A2 butir 6 dan C4 belum memuat kemampuan ini.
 - Titik aman: commit di branch agent saat tugas selesai, ditambah snapshot `wip` pada tiap
   checkpoint berkala. PRD A2 butir 9 belum mendefinisikan titik aman.
-- Pengalihan saat limit: Lead menyarankan, pengguna menyetujui. PRD C1 butir 6 ("Lead ...
-  memilih") perlu disesuaikan.
-- Turunan dari Constitution I: bila Lead tidak merespons, pengguna memilih sendiri penerimanya.
+- Pengalihan saat limit: Lead menyarankan dan pengguna memutuskan. Pengguna boleh memilih sendiri
+  kapan saja. PRD C1 butir 6 ("Lead ... memilih") perlu disesuaikan.
+- Status tugas MVP ada empat. DESIGN.md §9.4 dan mockup papan tugas memuat enam status, jadi
+  DESIGN.md perlu menandai Ditugaskan dan Review sebagai bagian versi Full.
 
 **Di luar cakupan MVP** (PRD A2)
 
