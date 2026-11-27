@@ -110,4 +110,4 @@ Alasan: jika pemisahan login gagal, inti konsep gagal. Sumber: PRD A1, A7, C7, C
 - Setiap rencana MUST memuat pemeriksaan terhadap prinsip di atas. Pelanggaran MUST
   dihilangkan atau dijustifikasi tertulis dan disetujui sebelum implementasi.
 
-**Version**: 1.0.0 | **Ratified**: TODO(RATIFICATION_DATE): menunggu persetujuan | **Last Amended**: 2026-11-27
+**Version**: 1.0.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27
