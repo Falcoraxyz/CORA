@@ -1,4 +1,4 @@
-# Specification Quality Checklist: TeamDeck MVP
+# Specification Quality Checklist: CORA MVP
 
 **Purpose**: Validate specification completeness and quality before proceeding to planning
 **Created**: 2026-11-27

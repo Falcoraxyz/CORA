@@ -1,10 +1,10 @@
-# PRD TeamDeck — Workspace Tim Agent opencode
+# PRD CORA — Workspace Tim Agent opencode
 
-Draf 0.1 · 26 November 2026 · Target: Windows · Bahasa implementasi: Rust · Nama kerja: **TeamDeck**
+Draf 0.1 · 26 November 2026 · Target: Windows · Bahasa implementasi: Rust · Nama: **CORA**
 
 ## 1. Ringkasan
 
-TeamDeck adalah aplikasi native Windows yang menampilkan satu workspace berisi beberapa panel terminal. Tiap panel menjalankan **opencode** dengan **akun/login sendiri**, nama sendiri, role sendiri, dan skills sendiri. Satu akun berperan sebagai **Lead**: ia satu-satunya tempat pengguna memberi perintah, memecah tugas, mengarahkan worker, menyimpan memori di vault Obsidian, serta mencatat progres dan commit ke git/GitHub. Bagian yang harus pasti (deteksi limit, checkpoint, commit, push) dikerjakan oleh **core Rust**, bukan oleh LLM, sehingga progres tetap aman walaupun sebuah akun kena limit.
+CORA adalah aplikasi native Windows yang menampilkan satu workspace berisi beberapa panel terminal. Tiap panel menjalankan **opencode** dengan **akun/login sendiri**, nama sendiri, role sendiri, dan skills sendiri. Satu akun berperan sebagai **Lead**: ia satu-satunya tempat pengguna memberi perintah, memecah tugas, mengarahkan worker, menyimpan memori di vault Obsidian, serta mencatat progres dan commit ke git/GitHub. Bagian yang harus pasti (deteksi limit, checkpoint, commit, push) dikerjakan oleh **core Rust**, bukan oleh LLM, sehingga progres tetap aman walaupun sebuah akun kena limit.
 
 Dokumen ini memuat dua versi: **MVP** (membuktikan konsep inti secepat mungkin) dan **Full Production** (siap dipakai harian dan didistribusikan).
 
@@ -26,7 +26,7 @@ Dokumen ini memuat dua versi: **MVP** (membuktikan konsep inti secepat mungkin) 
 
 **Bukan tujuan (untuk versi awal)**
 
-- Bukan pengganti opencode; TeamDeck membungkus dan mengoordinasikannya.
+- Bukan pengganti opencode; CORA membungkus dan mengoordinasikannya.
 - Bukan layanan cloud multi-pengguna.
 - Tidak menjamin cara menghindari batas penyedia; lihat bagian Risiko.
 
@@ -129,7 +129,7 @@ Membuktikan bahwa: (1) beberapa opencode dengan login berbeda bisa berjalan berd
 
 | ID | Kebutuhan |
 | --- | --- |
-| F-01 | Aplikasi membaca `teamdeck.toml` dan memvalidasi roster (satu Lead, nama unik, path ada). |
+| F-01 | Aplikasi membaca `cora.toml` dan memvalidasi roster (satu Lead, nama unik, path ada). |
 | F-02 | Setiap agent dijalankan dengan direktori kerja = worktree-nya dan env `XDG_DATA_HOME`/`XDG_CONFIG_HOME` mengarah ke profilnya. |
 | F-03 | Input keyboard diteruskan ke panel yang aktif; resize diteruskan ke PTY. |
 | F-04 | Output tiap PTY diurai oleh parser layar untuk deteksi status. |
@@ -156,12 +156,12 @@ Membuktikan bahwa: (1) beberapa opencode dengan login berbeda bisa berjalan berd
 
 Workspace Cargo:
 
-- `teamdeck-core`: model agent/tugas/checkpoint, supervisor, message bus (tanpa UI)
-- `teamdeck-pty`: pembungkus PTY (`portable-pty`, ConPTY) dan parser layar (`vt100` atau `alacritty_terminal`)
-- `teamdeck-mcp`: server MCP untuk Lead
-- `teamdeck-vault`: baca/tulis vault, template handoff
-- `teamdeck-git`: operasi worktree, commit, diff
-- `teamdeck-tui`: aplikasi ratatui
+- `cora-core`: model agent/tugas/checkpoint, supervisor, message bus (tanpa UI)
+- `cora-pty`: pembungkus PTY (`portable-pty`, ConPTY) dan parser layar (`vt100` atau `alacritty_terminal`)
+- `cora-mcp`: server MCP untuk Lead
+- `cora-vault`: baca/tulis vault, template handoff
+- `cora-git`: operasi worktree, commit, diff
+- `cora-tui`: aplikasi ratatui
 
 Komponen utama: `tokio` untuk async, `rusqlite` untuk state, `serde` dan `toml` untuk config, `crossterm` dan `ratatui` untuk UI. Core dipisah dari UI agar UI GUI di versi Full dapat memakai core yang sama.
 
@@ -183,7 +183,7 @@ Komponen utama: `tokio` untuk async, `rusqlite` untuk state, `serde` dan `toml` 
 
 ## B1. Sasaran
 
-Menjadikan TeamDeck aplikasi harian yang andal, nyaman, aman, dan dapat dipasang oleh orang lain di Windows tanpa mengutak-atik config manual.
+Menjadikan CORA aplikasi harian yang andal, nyaman, aman, dan dapat dipasang oleh orang lain di Windows tanpa mengutak-atik config manual.
 
 **Kriteria sukses**
 

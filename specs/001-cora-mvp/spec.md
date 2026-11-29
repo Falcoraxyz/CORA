@@ -1,12 +1,12 @@
-# Feature Specification: TeamDeck MVP
+# Feature Specification: CORA MVP
 
-**Feature Branch**: `001-teamdeck-mvp`
+**Feature Branch**: `001-cora-mvp`
 
 **Created**: 2026-11-27
 
 **Status**: Draft
 
-**Input**: User description: "TeamDeck MVP, sesuai PRD.md bagian A (A1-A7) dan spesifikasi bersama
+**Input**: User description: "CORA MVP, sesuai PRD.md bagian A (A1-A7) dan spesifikasi bersama
 bagian C, tunduk pada .specify/memory/constitution.md v1.0.0. Tulis dalam bahasa Indonesia dan
 rujuk ID F-01 sampai F-14. Temuan di DESIGN.md §11 diperlakukan sebagai hal yang perlu
 diklarifikasi bila belum diputuskan."

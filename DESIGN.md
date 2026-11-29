@@ -1,6 +1,6 @@
-# DESIGN TeamDeck — Antarmuka dan Rancangan Teknis
+# DESIGN CORA — Antarmuka dan Rancangan Teknis
 
-Draf 0.1 · 26 November 2026 · Turunan dari PRD TeamDeck Draf 0.1 · Acuan gaya: Orca 1.4.277
+Draf 0.1 · 26 November 2026 · Turunan dari PRD CORA Draf 0.1 · Acuan gaya: Orca 1.4.277
 
 ## 0. Sumber dan batasnya
 
@@ -8,25 +8,25 @@ Draf 0.1 · 26 November 2026 · Turunan dari PRD TeamDeck Draf 0.1 · Acuan gaya
 | --- | --- |
 | **[REA]** | Hasil analisis statis REA atas paket Linux Orca 1.4.277. Cakupannya parsial: 5 berkas JavaScript diparse (3 lengkap) dari sekitar 6.159 sumber |
 | **[SRC]** | Dibaca dari source atau style guide Orca tag `v1.4.277`, atau diparse langsung dari paket rilis |
-| (tanpa tanda) | Keputusan desain TeamDeck. Ini usulan, belum diuji |
+| (tanpa tanda) | Keputusan desain CORA. Ini usulan, belum diuji |
 
 - Sebagian besar fakta Orca di sini **[SRC]**. REA melaporkan nol API bridge padahal berkas preload jelas membukanya, jadi angka nol REA tidak dipakai.
 - Orca tidak pernah dijalankan. Kemiripan visual disusun dari token, ukuran, dan aturan gaya, belum dibandingkan dengan tampilan aslinya.
-- Yang dipinjam adalah **pola** tata letak dan interaksi. TeamDeck memakai nama, warna, dan aset sendiri; logo, maskot, dan ikon Orca tidak dipakai. Orca berlisensi MIT; bila kelak ada kode yang disalin, sertakan pemberitahuan lisensinya.
+- Yang dipinjam adalah **pola** tata letak dan interaksi. CORA memakai nama, warna, dan aset sendiri; logo, maskot, dan ikon Orca tidak dipakai. Orca berlisensi MIT; bila kelak ada kode yang disalin, sertakan pemberitahuan lisensinya.
 
 ## 1. Prinsip UI
 
 1. **Tenang dan monokrom.** Chrome memakai abu netral; warna hanya untuk status, fokus, dan tindakan berbahaya. [SRC: `docs/STYLEGUIDE.md`]
-2. **Terminal adalah isi utama.** UI TeamDeck membingkai opencode, tidak bersaing dengannya. [SRC]
+2. **Terminal adalah isi utama.** UI CORA membingkai opencode, tidak bersaing dengannya. [SRC]
 3. **UI tidak boleh mengklaim lebih.** "Tersimpan" hanya tampil setelah core punya hash commit. "Ter-push" hanya setelah remote menerima. Selama proses, pakai kata proses: "Menyimpan…". [SRC] Ini menjaga PRD §4.1.
 4. **Satu pintu.** Panel Lead selalu paling menonjol; panel worker untuk memantau dan bisa diambil alih (PRD §4.2).
 5. **Status tidak hanya warna.** Selalu ada bentuk ikon dan label teks.
 6. **Tidak tahu itu status.** Bila deteksi tidak yakin, tampilkan "Tak terverifikasi", bukan "Idle". [SRC: Orca membedakan status tanpa bukti]
 7. **Keputusan berisiko menunggu manusia** di permukaan persetujuan yang tidak bisa diubah tema atau skill (PRD §4.5). [SRC: pola dialog `security`]
 
-## 2. Pemetaan Orca → TeamDeck
+## 2. Pemetaan Orca → CORA
 
-| Pola di Orca | Padanan TeamDeck | Versi |
+| Pola di Orca | Padanan CORA | Versi |
 | --- | --- | --- |
 | Satu shell dengan view aktif (`terminal`, `tasks`, `settings`, dll.) [SRC] | View: `workspace`, `tasks`, `activity`, `diff`, `settings` | Full |
 | App rail 40 px [SRC] | Rail: Workspace, Tugas, Aktivitas, Review, Pengaturan | Full |
@@ -84,12 +84,12 @@ MVP hanya punya view Workspace; daftar tugas dan checkpoint muncul sebagai overl
 | Title bar | 36 px | tetap | [SRC] |
 | App rail | 40 px | tetap | [SRC] |
 | Sidebar kiri | 280 px | 220 / 500 | [SRC] |
-| Sidebar kanan | 350 px | 220 / 50% jendela | default dan minimum [SRC]; maksimum TeamDeck |
+| Sidebar kanan | 350 px | 220 / 50% jendela | default dan minimum [SRC]; maksimum CORA |
 | Baris tab | 32 px | tetap | [SRC] |
 | Status bar | 24 px | tetap | [SRC] |
 | Area klik pembagi panel | 7 px di tiap sisi garis | sorot setelah 200 ms | [SRC] |
-| Panel terminal | — | 640 px (±80 kolom pada font 13 px) | TeamDeck |
-| Jendela | 1440 × 900 | 1024 × 640 | TeamDeck |
+| Panel terminal | — | 640 px (±80 kolom pada font 13 px) | CORA |
+| Jendela | 1440 × 900 | 1024 × 640 | CORA |
 
 Aturan responsif:
 
@@ -145,7 +145,7 @@ Penanda tambahan: `standby` (badge), pelanggaran `owns` (ikon peringatan + dafta
 ## 5. TUI MVP (ratatui)
 
 ```text
- TeamDeck · nama-app                       2 jalan · 1 limit
+ CORA · nama-app                       2 jalan · 1 limit
 ┌ AGENT ─────────┬ lead ◐ Bekerja ──────────┬ backend ⊘ Limit ─────────┐
 │▶ ◐ lead        │                          │ rate limit terdeteksi    │
 │  ⊘ backend     │  (terminal opencode)     │                          │
@@ -257,7 +257,7 @@ GIT_INDEX_FILE=<sementara>
   git update-ref refs/heads/wip/<agent>/<task> commit
 ```
 
-- Letakkan index sementara di folder data TeamDeck, di luar worktree. Di worktree tertaut, `.git` adalah berkas, bukan folder, sehingga path `.git/<nama>` gagal.
+- Letakkan index sementara di folder data CORA, di luar worktree. Di worktree tertaut, `.git` adalah berkas, bukan folder, sehingga path `.git/<nama>` gagal.
 - Periksa hasil setiap langkah dan berhenti pada kegagalan pertama.
 - Daftar pengecualian di atas hanya contoh minimum. Core juga memindai isi berkas sebelum `write-tree` (F-12).
 - Berkas rahasia yang **sudah** terlacak tetap berisi versi `HEAD`; perubahannya tidak ikut. Tampilkan peringatan.
@@ -271,7 +271,7 @@ Format PRD C2 dipakai apa adanya. Tambahan yang diusulkan di frontmatter: `sourc
 
 ## 8. Token visual
 
-Dark adalah default. Nilai milik TeamDeck.
+Dark adalah default. Nilai milik CORA.
 
 | Token | Dark | Light | Pakai |
 | --- | --- | --- | --- |
@@ -307,24 +307,24 @@ Dark adalah default. Nilai milik TeamDeck.
 
 ```mermaid
 flowchart TD
-  TUI[teamdeck-tui] -->|Command| CORE[teamdeck-core]
+  TUI[cora-tui] -->|Command| CORE[cora-core]
   GUI[GUI Full] -->|Command| CORE
   CORE -->|Event| TUI
   CORE -->|Event| GUI
-  CORE --> PTY[teamdeck-pty]
-  CORE --> GIT[teamdeck-git]
-  CORE --> VAULT[teamdeck-vault]
+  CORE --> PTY[cora-pty]
+  CORE --> GIT[cora-git]
+  CORE --> VAULT[cora-vault]
   CORE --> DB[(SQLite)]
-  MCP[teamdeck-mcp] --> CORE
+  MCP[cora-mcp] --> CORE
   PTY --> OC[proses opencode per agent]
   OC -.hanya Lead.-> MCP
 ```
 
-Crate mengikuti PRD A6. Akses SQLite tetap di `teamdeck-core` pada MVP.
+Crate mengikuti PRD A6. Akses SQLite tetap di `cora-core` pada MVP.
 
 ### 9.2 Bridge UI–core
 
-UI tidak menyentuh PTY, git, vault, atau kredensial secara langsung. Orca memisahkan UI lewat satu bridge per domain, tetapi bridge-nya besar (sekitar 999 channel `invoke` literal [SRC]). TeamDeck menjaga bridge kecil dan bertipe.
+UI tidak menyentuh PTY, git, vault, atau kredensial secara langsung. Orca memisahkan UI lewat satu bridge per domain, tetapi bridge-nya besar (sekitar 999 channel `invoke` literal [SRC]). CORA menjaga bridge kecil dan bertipe.
 
 ```rust
 enum Command {
@@ -429,7 +429,7 @@ Uji penerimaan UI MVP:
 
 Dibuat dengan `figcraft-cli` 0.18.1 ([storytold/figcraft](https://github.com/storytold/figcraft)). Alat ini membuat berkas desain, merender gambar, dan mengekspor variabel. Pada versi ini tidak ditemukan perintah untuk membuat DESIGN.md, jadi teks dokumen ini ditulis terpisah.
 
-![Mockup jendela utama TeamDeck](design/teamdeck-main.png)
+![Mockup jendela utama CORA](design/cora-main.png)
 
 ### 12.1 Layar yang tersedia
 
@@ -451,9 +451,9 @@ Sembilan layar 1440 × 900 dalam satu berkas. Semua warna terikat ke variabel §
 
 | Berkas | Isi |
 | --- | --- |
-| [`design/teamdeck.figcraft`](design/teamdeck.figcraft) | Sumber desain: sembilan layar dan variabel warna mode Dark dan Light |
+| [`design/cora.figcraft`](design/cora.figcraft) | Sumber desain: sembilan layar dan variabel warna mode Dark dan Light |
 | [`design/screens/`](design/screens) | Render PNG tiap layar |
-| [`design/teamdeck-main.png`](design/teamdeck-main.png) | Salinan layar 01 untuk dokumen ini |
+| [`design/cora-main.png`](design/cora-main.png) | Salinan layar 01 untuk dokumen ini |
 | [`design/tokens.css`](design/tokens.css) | Token §8 sebagai CSS custom properties |
 | [`design/tokens.variables.json`](design/tokens.variables.json) | Token dalam JSON variabel |
 | [`design/script.json`](design/script.json) | Langkah FigCraft, dihasilkan `design/gen.py` dari tabel token §8 |
@@ -493,7 +493,7 @@ Buat ulang dari folder `design/`:
 
 ```bash
 python3 gen.py
-figcraft-cli run script.json --out teamdeck.figcraft
-figcraft-cli export teamdeck.figcraft -o screens
-cp screens/01-workspace-dark.png teamdeck-main.png
+figcraft-cli run script.json --out cora.figcraft
+figcraft-cli export cora.figcraft -o screens
+cp screens/01-workspace-dark.png cora-main.png
 ```

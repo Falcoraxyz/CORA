@@ -1,4 +1,4 @@
-# TeamDeck Constitution
+# CORA Constitution
 
 ## Core Principles
 
@@ -83,7 +83,7 @@ Alasan: jika pemisahan login gagal, inti konsep gagal. Sumber: PRD A1, A7, C7, C
   promote Lead, auto-update, dan installer MUST NOT dikerjakan dalam MVP.
 - Pemakaian memori aplikasi di luar proses opencode MUST di bawah 200 MB untuk 5 agent.
 - Aplikasi MUST tetap responsif saat 5 panel menghasilkan output bersamaan.
-- Akun yang dipakai MUST sah dimiliki dan diizinkan penyedia. TeamDeck MUST NOT
+- Akun yang dipakai MUST sah dimiliki dan diizinkan penyedia. CORA MUST NOT
   dipromosikan sebagai cara menghindari batas pemakaian.
 - Dari Orca hanya pola tata letak dan interaksi yang dipinjam. Logo, maskot, dan ikonnya
   MUST NOT dipakai, dan kode yang disalin MUST menyertakan pemberitahuan lisensi.
@@ -110,4 +110,4 @@ Alasan: jika pemisahan login gagal, inti konsep gagal. Sumber: PRD A1, A7, C7, C
 - Setiap rencana MUST memuat pemeriksaan terhadap prinsip di atas. Pelanggaran MUST
   dihilangkan atau dijustifikasi tertulis dan disetujui sebelum implementasi.
 
-**Version**: 1.0.0 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-27
+**Version**: 1.0.1 | **Ratified**: 2026-11-27 | **Last Amended**: 2026-11-29
