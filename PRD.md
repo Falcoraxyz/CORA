@@ -71,7 +71,7 @@ Dokumen ini memuat dua versi: **MVP** (membuktikan konsep inti secepat mungkin) 
 | Lead sebagai pintu tunggal | Ya (dasar) | Ya, penuh dengan tool MCP lengkap |
 | Deteksi limit | Pola teks layar dan error | API/server opencode bila tersedia, pola teks sebagai cadangan |
 | Checkpoint dan handoff | Otomatis ke vault | Otomatis plus riwayat, diff, dan pemulihan satu klik |
-| Auto-commit | Lokal, branch per agent | Lokal dan push GitHub, penamaan commit, pencegahan secret |
+| Commit dan snapshot | Commit di branch agent saat tugas selesai, snapshot `wip` berkala | Sama, ditambah push GitHub, penamaan commit, pencegahan secret |
 | Vault Obsidian | Struktur dasar | Struktur penuh, indeks, ringkasan harian, repo git terpisah |
 | Skills per role | Salin skills ke profil agent | Perpustakaan skills, versi, skills per project, sinkron live |
 | Rotasi dan failover | Manual dengan saran dari Lead | Otomatis dengan kebijakan dan persetujuan |
@@ -104,10 +104,10 @@ Membuktikan bahwa: (1) beberapa opencode dengan login berbeda bisa berjalan berd
 3. Menjalankan tiap agent di panel PTY (ConPTY) dengan env profil terpisah.
 4. Grid panel di TUI: pindah fokus, perbesar satu panel, tampilan status.
 5. Satu git worktree dan branch per agent.
-6. MCP bridge sederhana untuk Lead: `task_create`, `task_assign`, `task_list`, `worker_status`, `worker_send`, `checkpoint_read`, `note_write`.
+6. MCP bridge sederhana untuk Lead: `roster_list`, `task_create`, `task_assign`, `task_list`, `task_complete` (nama usulan; hanya Lead yang menandai tugas selesai), `worker_status`, `worker_send`, `checkpoint_read`, `note_write`.
 7. Deteksi status berbasis pola layar: idle, working, rate-limited, error.
 8. Checkpoint otomatis (periodik, tugas selesai, limit) dan penulisan handoff ke vault.
-9. Auto-commit lokal pada titik aman ke branch agent.
+9. Commit di branch agent saat Lead menandai tugas selesai. Pada tiap checkpoint berkala, snapshot disimpan ke `wip/<agent>/<task>` tanpa mengubah branch, index, atau berkas kerja agent.
 10. Penyalinan skills dan instruksi role ke profil agent saat dijalankan.
 11. Penyimpanan state di SQLite.
 
@@ -307,10 +307,10 @@ Menjadikan CORA aplikasi harian yang andal, nyaman, aman, dan dapat dipasang ole
 
 1. Supervisor mendeteksi limit atau error API pada agent X.
 2. Status X menjadi `RateLimited`; supervisor mencatat waktu deteksi.
-3. Core commit semua perubahan di worktree X ke `wip/X/<task>` (dan push pada versi Full).
+3. Core menyimpan snapshot semua perubahan di worktree X, kecuali berkas rahasia, ke `wip/X/<task>` tanpa mengubah branch, index, atau berkas kerja X (dan push pada versi Full).
 4. Core membuat checkpoint dari fakta git dan sistem; bila X masih responsif, core meminta ringkasan handoff singkat.
 5. Handoff ditulis ke `vault/projects/<nama>/handoffs/`.
-6. Lead diberi tahu dan memilih: alihkan ke agent lain (mulai dari branch WIP), atau tunggu pemulihan.
+6. Lead diberi tahu dan menyarankan penerima. Pengguna memutuskan: menyetujui saran, memilih sendiri kapan saja, atau menunggu pemulihan. Penerima adalah worker tanpa tugas aktif yang rolenya boleh mengedit, dan tugas dilanjutkan dari snapshot WIP.
 7. Saat X pulih, tugas dilanjutkan dari handoff.
 
 ## C2. Format handoff
@@ -347,6 +347,7 @@ reason: rate_limited
 | --- | --- | --- | --- |
 | `roster_list` | Daftar agent, role, status | Ya | Ya |
 | `task_create` / `task_assign` / `task_list` | Kelola tugas | Ya | Ya |
+| `task_complete` | Tandai tugas selesai setelah memeriksa hasil worker (nama usulan) | Ya | Ya |
 | `worker_status` | Status ringkas worker | Ya | Ya |
 | `worker_send` | Kirim prompt ke worker | Ya | Ya |
 | `checkpoint_read` | Baca checkpoint dan handoff | Ya | Ya |

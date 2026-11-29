@@ -136,7 +136,7 @@ Penanda tambahan: `standby` (badge), pelanggaran `owns` (ikon peringatan + dafta
 
 | View | Isi utama | Fase PRD |
 | --- | --- | --- |
-| Tugas | Kanban: Antre, Ditugaskan, Dikerjakan, Terhambat, Review, Selesai | F3 |
+| Tugas | Kanban: Antre, Ditugaskan, Dikerjakan, Terhambat, Review, Selesai. MVP hanya empat status: Antre, Dikerjakan, Terhambat, Selesai | F3 |
 | Aktivitas | Status tiap agent, riwayat limit, grafik waktu kerja. Angka penggunaan hanya bila sumbernya tersedia | F3, F4 |
 | Review | Diff per branch, hasil Reviewer, tombol Setujui merge | F3, F6 |
 | Wizard agent | Nama → role → fokus/owns → model → skills → login → ringkasan | belum ada di roadmap B6 |
@@ -365,7 +365,7 @@ Skema PRD C3 dipakai. Usulan tambahan:
 | --- | --- | --- |
 | `agent` | `status`, `status_since` | Pemulihan tampilan (F-14); setelah restart dimuat sebagai Tak terverifikasi |
 | `checkpoint` | `wip_commit`, `save_state` | Membedakan commit agent dari snapshot |
-| `task` | nilai status: `todo`, `assigned`, `in_progress`, `blocked`, `review`, `done` | Belum didefinisikan PRD |
+| `task` | nilai status MVP: `todo`, `in_progress`, `blocked`, `done` (spec FR-029); `assigned` dan `review` hanya Full | Belum didefinisikan PRD |
 | `approval` (baru, Full) | aksi, argumen, status, waktu | Persetujuan bertahan saat restart |
 
 ### 9.5 Isolasi dan keamanan
