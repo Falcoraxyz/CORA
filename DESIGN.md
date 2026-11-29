@@ -425,7 +425,7 @@ Uji penerimaan UI MVP:
 | 7 | Pertanyaan terbuka C8 (native atau WSL, API opencode) memengaruhi F-02 dan §6 | Selesaikan di M0 sebelum mengunci desain |
 | 8 | Wizard tambah agent (B2, user story B3.1) tidak punya fase di roadmap B6 | Tetapkan fasenya |
 
-## 12. Mockup dan token dari FigCraft CLI
+## 12. Mockup, brand, dan sistem desain dari FigCraft CLI
 
 Dibuat dengan `figcraft-cli` 0.18.1 ([storytold/figcraft](https://github.com/storytold/figcraft)). Alat ini membuat berkas desain, merender gambar, dan mengekspor variabel. Pada versi ini tidak ditemukan perintah untuk membuat DESIGN.md, jadi teks dokumen ini ditulis terpisah.
 
@@ -433,42 +433,46 @@ Dibuat dengan `figcraft-cli` 0.18.1 ([storytold/figcraft](https://github.com/sto
 
 ### 12.1 Layar yang tersedia
 
-Sembilan layar 1440 × 900 dalam satu berkas. Semua warna terikat ke variabel §8, sehingga mode Light cukup diganti per frame.
+Tiga belas layar dalam satu berkas. Kolom Versi mengikuti batas MVP di `specs/001-cora-mvp/spec.md`: GUI native, wizard, dashboard, papan tugas visual, dan penampil diff berada di luar MVP, jadi layar 01 sampai 07 adalah rancangan versi Full. MVP hanya TUI (layar 09) beserta status dan teks simpan (layar 08). Semua warna terikat ke variabel koleksi `CORA` (mode Dark dan Light), sehingga mode Light cukup diganti per frame.
 
-| Layar | Isi | Rujukan |
-| --- | --- | --- |
-| [`01-workspace-dark`](design/screens/01-workspace-dark.png) | Jendela utama: roster, panel Lead dan worker, banner limit, sidebar kanan | §4 |
-| [`02-workspace-light`](design/screens/02-workspace-light.png) | Layar yang sama dengan token Light | §8 |
-| [`03-tugas-dark`](design/screens/03-tugas-dark.png) | Papan tugas enam kolom | §4.6 |
-| [`04-aktivitas-dark`](design/screens/04-aktivitas-dark.png) | Ringkasan hari ini, waktu kerja, riwayat limit, status agent | §4.6 |
-| [`05-review-dark`](design/screens/05-review-dark.png) | Daftar branch agent, diff, hasil reviewer, persetujuan merge | §4.6 |
-| [`06-wizard-agent-dark`](design/screens/06-wizard-agent-dark.png) | Dialog tambah agent, langkah 3 dari 7 | §4.6 |
-| [`07-pengaturan-dark`](design/screens/07-pengaturan-dark.png) | Tema, ukuran font, gerak, tombol awalan TUI | §4.6 |
-| [`08-status-dan-dialog-dark`](design/screens/08-status-dan-dialog-dark.png) | Legenda delapan status, teks simpan per keadaan, dialog persetujuan | §6, §7.1 |
-| [`09-tui-mvp-dark`](design/screens/09-tui-mvp-dark.png) | Tata letak TUI MVP | §5 |
+| Layar | Isi | Rujukan | Versi |
+| --- | --- | --- | --- |
+| [`01-workspace-dark`](design/screens/01-workspace-dark.png) | Jendela utama: roster, panel Lead dan worker, banner limit, sidebar kanan | §4 | Full |
+| [`02-workspace-light`](design/screens/02-workspace-light.png) | Layar yang sama dengan token Light | §8 | Full |
+| [`03-tugas-dark`](design/screens/03-tugas-dark.png) | Papan tugas enam kolom | §4.6 | Full |
+| [`04-aktivitas-dark`](design/screens/04-aktivitas-dark.png) | Ringkasan hari ini, waktu kerja, riwayat limit, status agent | §4.6 | Full |
+| [`05-review-dark`](design/screens/05-review-dark.png) | Daftar branch agent, diff, hasil reviewer, persetujuan merge | §4.6 | Full |
+| [`06-wizard-agent-dark`](design/screens/06-wizard-agent-dark.png) | Dialog tambah agent, langkah 3 dari 7 | §4.6 | Full |
+| [`07-pengaturan-dark`](design/screens/07-pengaturan-dark.png) | Tema, ukuran font, gerak, tombol awalan TUI | §4.6 | Full |
+| [`08-status-dan-dialog-dark`](design/screens/08-status-dan-dialog-dark.png) | Legenda delapan status, teks simpan per keadaan, dialog persetujuan | §6, §7.1 | MVP dan Full |
+| [`09-tui-mvp-dark`](design/screens/09-tui-mvp-dark.png) | Tata letak TUI MVP | §5 | MVP |
+| [`10-brand-cora`](design/screens/10-brand-cora.png) | Logo, lockup, ikon aplikasi, area aman, alternatif | §13.1 | MVP dan Full |
+| [`11-token-cora`](design/screens/11-token-cora.png) | Warna, tipografi, jarak, radius, elevasi, garis, tata letak, gerak | §13.2 | MVP dan Full |
+| [`12-komponen-cora`](design/screens/12-komponen-cora.png) | Tombol, input, chip, toggle, tab, kartu agent, banner, dialog | §13.3 | MVP dan Full |
+| [`13-ikon-cora`](design/screens/13-ikon-cora.png) | Ikon status, rail, dan 20 ikon umum | §13.4 | MVP dan Full |
 
 ### 12.2 Berkas
 
 | Berkas | Isi |
 | --- | --- |
-| [`design/cora.figcraft`](design/cora.figcraft) | Sumber desain: sembilan layar dan variabel warna mode Dark dan Light |
+| [`design/cora.figcraft`](design/cora.figcraft) | Sumber desain: 13 layar dan variabel warna Dark dan Light |
 | [`design/screens/`](design/screens) | Render PNG tiap layar |
 | [`design/cora-main.png`](design/cora-main.png) | Salinan layar 01 untuk dokumen ini |
-| [`design/tokens.css`](design/tokens.css) | Token §8 sebagai CSS custom properties |
-| [`design/tokens.variables.json`](design/tokens.variables.json) | Token dalam JSON variabel |
+| [`design/tokens.css`](design/tokens.css), [`design/tokens.variables.json`](design/tokens.variables.json) | Token §8 sebagai CSS custom properties dan JSON variabel |
+| [`design/brand/`](design/brand) | `cora-mark-dark.svg`, `cora-mark-light.svg`, `cora-lockup-dark.svg`, `cora-lockup-light.svg`, `cora-icon.svg`, `cora-icon-512.png`, `cora.ico` |
 | [`design/script.json`](design/script.json) | Langkah FigCraft, dihasilkan `design/gen.py` dari tabel token §8 |
 
 ### 12.3 Yang diterapkan dari skill ui-ux-pro-max
 
 Skill [ui-ux-pro-max](https://github.com/nextlevelbuilder/ui-ux-pro-max-skill) dipasang di `.claude/skills/ui-ux-pro-max`. Pencarian desain-sistemnya dipakai sebagai pemeriksa, bukan pengganti token §8: palet dan pola halaman yang disarankannya (pola landing FAQ dan palet slate generik) tidak cocok untuk aplikasi desktop ini, jadi tidak dipakai. Yang diterapkan:
 
-- Status tidak hanya warna: delapan bentuk ikon berbeda ditambah label teks (layar 08). Diff memakai tanda `+` dan `−` selain warna latar.
-- Ikon berbentuk vektor, bukan huruf atau emoji. Rail kini memakai ikon sederhana; di implementasi diganti set Lucide sesuai §9.6.
-- Label field selalu terlihat (layar 06), bukan hanya placeholder.
-- Aksi berisiko meminta persetujuan dengan fokus awal pada Tolak (layar 08).
-- Fokus terlihat: cincin `ring` pada panel aktif, kolom input, dan tombol fokus.
-- Opsi hemat gerak tersedia di Pengaturan (layar 07).
-- Mode Light ditinjau terpisah (layar 02), bukan hanya membalik warna.
+- Status tidak hanya warna: delapan bentuk ikon berbeda ditambah label teks. Diff memakai tanda `+` dan `−` selain warna latar.
+- Ikon berbentuk vektor, bukan huruf atau emoji.
+- Label field selalu terlihat, bukan hanya placeholder.
+- Aksi berisiko meminta persetujuan dengan fokus awal pada Tolak.
+- Fokus terlihat: cincin `ring` 2 px pada panel aktif, input, dan tombol.
+- Opsi hemat gerak tersedia di Pengaturan.
+- Mode Light ditinjau terpisah, bukan hanya membalik warna.
 
 ### 12.4 Kontras
 
@@ -484,10 +488,16 @@ Rasio dihitung dari token §8 terhadap `background` dan `panel`. Semua pasangan 
 ### 12.5 Batas
 
 - Mockup statis; animasi (cincin berputar, transisi panel) belum digambar.
-- Layar 02 hanya mewakili Light; layar 03 sampai 09 hanya dalam Dark. Token Light sudah ada, jadi layar lain tinggal diberi mode Light.
+- Papan tugas (layar 03) menampilkan enam kolom untuk versi Full. MVP hanya empat status tugas: Antre, Dikerjakan, Terhambat, Selesai (FR-029). Kolom Ditugaskan dan Review ditandai "Full" di mockup.
+- Teks "tersimpan" di semua mockup selalu disertai hash commit, sesuai Constitution VI dan FR-021.
+- Banner limit (layar 01) mengikuti FR-022: Lead menyarankan penerima, pengguna menyetujui atau memilih sendiri kapan saja, atau menunggu pemulihan.
+- Layar 02 hanya mewakili Light; layar lain dalam Dark. Token Light sudah ada, jadi layar lain tinggal diberi mode Light.
+- Komponen di layar 12 berupa frame bernama `component/...`, belum komponen FigCraft dengan varian dan properti.
 - Font produksi (Geist atau Segoe UI untuk teks, Cascadia Code untuk terminal) tidak terpasang di lingkungan render. Mockup memakai Inter dan DejaVu Sans Mono sebagai pengganti, jadi lebar teks bisa sedikit berbeda.
 - Isi terminal dan data (nama tugas, hash commit) adalah contoh.
-- Ikon rail adalah gambar sederhana, bukan Lucide asli.
+- Ikon status dan logo adalah gambar khusus CORA. Ikon umum digambar sederhana pada kisi 24; saat implementasi, pakai Lucide bila ada padanannya (§8).
+- Wordmark di `cora-lockup-*.svg` berupa teks dengan font Inter. Ubah ke kurva (outline) sebelum dipakai di tempat yang tidak punya font itu.
+- Kubus pada logo dan ikon aplikasi di bawah 24 px kehilangan detail inti; uji pada 16 dan 24 px di bilah tugas Windows sebelum final.
 
 Buat ulang dari folder `design/`:
 
@@ -497,3 +507,63 @@ figcraft-cli run script.json --out cora.figcraft
 figcraft-cli export cora.figcraft -o screens
 cp screens/01-workspace-dark.png cora-main.png
 ```
+
+`gen.py` juga menulis ulang berkas di `design/brand/` (butuh Pillow).
+
+## 13. Sistem desain CORA
+
+Ringkasan aturan yang digambar di layar 10 sampai 13. Nilai warna ada di §8.
+
+### 13.1 Brand
+
+| Aspek | Aturan |
+| --- | --- |
+| Nama | CORA. Belum ada kepanjangan resmi |
+| Logo utama (A) | Kubus isometrik. Kerangka luar garis `foreground`, tiga sisi berisi `foreground` transparan 5–16%. Inti kubus lebih kecil (0,44 × jari-jari) berwarna `ring` dengan tiga sisi beda terang, **bergeser 12% ke kanan dan 10% ke atas** dari pusat kerangka |
+| Orisinalitas | Logo dan ikon digambar sendiri. Logo, maskot, dan ikon Orca tidak dipakai (Constitution, Batasan Proyek) |
+| Makna | Kerangka = tim agent, inti = Lead, pergeseran = gerak. Ini usulan, belum diuji |
+| Wordmark | `CORA`, Inter SemiBold, jarak huruf +14% |
+| Area aman | Sebesar satu jari-jari kubus di semua sisi |
+| Ukuran minimum | Mark 16 px, lockup 96 px lebar |
+| Varian | Penuh, satu warna aksen, mono. Dark dan Light |
+| Dilarang | Memutar kubus, memindah posisi inti, menambah bayangan |
+| Alternatif B | Kubus tiga lapis dengan lapisan tengah bergeser ke kanan. Belum dipilih; detailnya hilang di bawah 24 px |
+
+### 13.2 Dasar visual
+
+| Aspek | Nilai |
+| --- | --- |
+| Tipografi | 28/34 SemiBold angka KPI · 20/26 SemiBold judul layar · 16/22 SemiBold judul kartu dan dialog · 14/20 Medium isi dan nama agent · 13/18 baris padat dan tombol · 12/16 keterangan · 11/14 Medium kapital +8% label kategori · mono 13/20 terminal dan hash |
+| Jarak | Kelipatan 4: 4, 8, 12, 16, 24, 32, 48. Celah antar kartu 8, padding panel 16 |
+| Radius | 4 key cap · 6 tombol dan input · 8 banner dan kartu kecil · 10 kartu · 12 dialog · penuh chip dan badge |
+| Elevasi | 0 garis (kartu, panel) · 1 halus, offset 2, blur 6, hitam 25% (menu, tooltip) · 2 melayang, offset 12, blur 28, hitam 60% (dialog) |
+| Garis | `border` 1 px dekoratif · `divider` 1 px pembagi panel · `ring` 2 px fokus |
+| Gerak | Transisi panel 150 ms. Mode hemat gerak mematikan animasi; bentuk ikon status tetap |
+| Umpan balik | <100 ms tanpa; sampai 1 s tombol nonaktif; 1–3 s spinner; >3 s sebut tahapnya |
+
+### 13.3 Komponen
+
+| Komponen | Keadaan | Aturan |
+| --- | --- | --- |
+| Tombol | utama, sekunder, ghost, hapus × default, hover, fokus, nonaktif | Satu tombol utama per alur. Batal memakai ghost atau sekunder, tidak berwarna. Hapus hanya untuk tindakan destruktif. Tinggi 28 atau 30, radius 6 |
+| Input | default, fokus, error, nonaktif | Label selalu di atas dan terlihat. Error memakai ikon silang dan teks, bukan hanya garis merah. Fokus 2 px `ring` |
+| Chip | terpilih, tidak terpilih, mono (path) | Tidak terpilih tetap bergaris `border` agar terbaca sebagai kontrol |
+| Toggle dan segmented | aktif, mati | Selalu ada label teks "Aktif" atau "Mati" |
+| Key cap | — | Mono 12, radius 4, untuk pintasan |
+| Tab | aktif, tidak aktif | Garis `ring` di bawah tab aktif; ikon status di depan nama |
+| Rail | default, hover, aktif | Aktif: latar `accent` dan garis `ring` 2 px di tepi kiri. Tooltip setelah 400 ms |
+| Kartu agent | idle, bekerja (terpilih), limit, tak terverifikasi, error | Empat baris: nama dan role, fokus, tugas dan status, branch dan commit. Peringatan di luar `owns` sebagai baris kelima |
+| Banner | berhasil, peringatan, error, info | Satu aksi di kanan. Pesan sebut hasilnya, mis. "BELUM tersimpan" |
+| Dialog | — | Radius 12, elevasi 2. Fokus awal pada tombol aman (Batal atau Tolak) |
+| Tooltip, progres, keadaan kosong | — | Progres memakai `working` dan selalu disertai angka atau tahap |
+
+### 13.4 Ikon
+
+| Kelompok | Isi |
+| --- | --- |
+| Kisi | 24 px, garis 1,5, ujung dan sambungan bulat. Pakai di 16 px; 24 px untuk legenda |
+| Status (8) | memulai: busur pendek abu · idle: cincin kosong · bekerja: busur panjang `working` · menunggu: tanda tanya · limit: lingkaran tercoret · error: silang · tak terverifikasi: cincin putus-putus · berhenti: garis |
+| Rail (5) | workspace, tugas, aktivitas, review, pengaturan |
+| Umum (20) | plus, close, check, warning, lock, search, send, expand, terminal, commit, branch, vault, agent, bell, copy, more, chevron, retry, skills, clock |
+
+Warna ikon mengikuti teks di sekitarnya, kecuali ikon status yang memakai token statusnya.
