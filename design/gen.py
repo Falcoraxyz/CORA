@@ -3,12 +3,13 @@ import json, re
 # ---------- token dari DESIGN.md §8 (satu-satunya sumber warna) ----------
 t = open('../DESIGN.md').read()
 tok = {m[0]: (m[1], m[2]) for m in re.findall(r'^\| `(\w+)` \| `(#\w{6})` \| `(#\w{6})` \|', t, re.M)}
+use = {m[0]: m[1].strip() for m in re.findall(r'^\| `(\w+)` \| `#\w{6}` \| `#\w{6}` \| ([^|]+)\|', t, re.M)}
 assert len(tok) == 14, len(tok)
 
 UI, MONO = "Inter", "DejaVu Sans Mono"
-S = [{"command": "variable.createCollection", "params": {"name": "TeamDeck", "modes": ["Dark", "Light"]}}]
+S = [{"command": "variable.createCollection", "params": {"name": "CORA", "modes": ["Dark", "Light"]}}]
 for n, (d, l) in tok.items():
-    S.append({"command": "variable.create", "params": {"collection": "TeamDeck", "name": n, "type": "color", "values": {"Dark": d, "Light": l}}})
+    S.append({"command": "variable.create", "params": {"collection": "CORA", "name": n, "type": "color", "values": {"Dark": d, "Light": l}}})
 
 _k = [0]
 
@@ -103,9 +104,151 @@ def ring(p, x, y, s, stroke, sw=1.5, op=None, dashes=None, arc=None):
     return node("ellipse", p, x, y, s, s, None, **pr)
 
 
+def arc(g, cx, cy, r, a0, sweep, col, sw, n=28):
+    pts = [(cx + r * math.cos(math.radians(a0 + sweep * i / n)), cy + r * math.sin(math.radians(a0 + sweep * i / n))) for i in range(n + 1)]
+    return pl(g, pts, 1, col, sw)
+
+
 def disc(p, x, y, s, fill):
     return node("ellipse", p, x, y, s, s, None, fill=fill)
 
+
+
+import math
+K3 = 0.8660254
+
+
+def poly(p, pts, fill=None, stroke=None, sw=1.5, op=None, name=None):
+    xs = [a for a, b in pts]; ys = [b for a, b in pts]
+    x0, y0 = min(xs), min(ys)
+    w, h = max(xs) - x0, max(ys) - y0
+    path = "M" + "L".join(f"{round(a - x0, 2)} {round(b - y0, 2)}" for a, b in pts) + "Z"
+    pr = dict(fill=fill, stroke=stroke, strokeWeight=sw, strokeJoin="round")
+    if op is not None: pr["opacity"] = op
+    _k[0] += 1
+    ref = f"n{_k[0]}"
+    d = {"type": "vector", "x": round(x0, 2), "y": round(y0, 2), "path": path, "props": _conv(pr)}
+    if w > 0.05: d["width"] = round(w, 2)
+    if h > 0.05: d["height"] = round(h, 2)
+    if p: d["parent"] = {"$ref": p}
+    if name: d["name"] = name
+    S.append({"command": "node.create", "as": ref, "params": d})
+    return ref
+
+
+def seg(p, a, b, stroke="muted", sw=1.5, op=None):
+    x0, y0 = min(a[0], b[0]), min(a[1], b[1])
+    w, h = abs(a[0] - b[0]), abs(a[1] - b[1])
+    path = f"M{round(a[0]-x0,2)} {round(a[1]-y0,2)}L{round(b[0]-x0,2)} {round(b[1]-y0,2)}"
+    pr = dict(fill=None, stroke=stroke, strokeWeight=sw, strokeCap="round")
+    if op is not None: pr["opacity"] = op
+    _k[0] += 1
+    ref = f"n{_k[0]}"
+    d = {"type": "vector", "x": round(x0, 2), "y": round(y0, 2), "path": path, "props": _conv(pr)}
+    if w > 0.05: d["width"] = round(w, 2)
+    if h > 0.05: d["height"] = round(h, 2)
+    if p: d["parent"] = {"$ref": p}
+    S.append({"command": "node.create", "as": ref, "params": d})
+    return ref
+
+
+def mark_shapes(R, fg="foreground", core="ring", under="background", dx=0.12, dy=-0.10, rin=0.44, cx=None, cy=None):
+    """Logo A: kubus isometrik, inti bergeser sedikit ke kanan atas."""
+    cx = R if cx is None else cx
+    cy = R if cy is None else cy
+    c = K3 * R
+    T_, UR, LR, B, LL, UL, C = (cx, cy - R), (cx + c, cy - R / 2), (cx + c, cy + R / 2), (cx, cy + R), (cx - c, cy + R / 2), (cx - c, cy - R / 2), (cx, cy)
+    sw = max(1.2, R * 0.075)
+    sh = [dict(k="poly", pts=[T_, UR, C, UL], fill=fg, op=0.10),
+          dict(k="poly", pts=[UL, C, B, LL], fill=fg, op=0.05),
+          dict(k="poly", pts=[UR, LR, B, C], fill=fg, op=0.16),
+          dict(k="poly", pts=[T_, UR, LR, B, LL, UL], stroke=fg, sw=sw),
+          dict(k="seg", a=C, b=UL, stroke=fg, sw=sw * 0.75, op=0.6),
+          dict(k="seg", a=C, b=UR, stroke=fg, sw=sw * 0.75, op=0.6),
+          dict(k="seg", a=C, b=B, stroke=fg, sw=sw * 0.75, op=0.6)]
+    ccx, ccy, r = cx + dx * R, cy + dy * R, rin * R
+    q = K3 * r
+    t, ur, lr, b, ll, ul, cc = (ccx, ccy - r), (ccx + q, ccy - r / 2), (ccx + q, ccy + r / 2), (ccx, ccy + r), (ccx - q, ccy + r / 2), (ccx - q, ccy - r / 2), (ccx, ccy)
+    sh += [dict(k="poly", pts=[t, ur, lr, b, ll, ul], fill=under),
+           dict(k="poly", pts=[t, ur, cc, ul], fill=core),
+           dict(k="poly", pts=[ul, cc, b, ll], fill=core, op=0.55),
+           dict(k="poly", pts=[ur, lr, b, cc], fill=core, op=0.8)]
+    return sh
+
+
+def slice_shapes(a, core="ring", dx=0.14, cx=None, cy=None, under="background"):
+    """Alternatif B: lapisan tengah kubus bergeser."""
+    cx = a if cx is None else cx
+    cy = a if cy is None else cy
+    w, t, h = K3 * a, a * 0.5, a / 3
+    sh = []
+    for j in range(3):
+        cyj = cy - a * 0.5 + (2 - j) * h
+        ox = dx * a if j == 1 else 0
+        x = cx + ox
+        faces = [([(x - w, cyj), (x, cyj + t), (x, cyj + t + h), (x - w, cyj + h)], 0.55),
+                 ([(x + w, cyj), (x, cyj + t), (x, cyj + t + h), (x + w, cyj + h)], 0.8),
+                 ([(x, cyj - t), (x + w, cyj), (x, cyj + t), (x - w, cyj)], 1.0)]
+        for pts_, op_ in faces:
+            sh.append(dict(k="poly", pts=pts_, fill=under))
+            sh.append(dict(k="poly", pts=pts_, fill=core, op=op_, stroke=under, sw=1.2))
+    return sh
+
+
+def emit(p, shapes, name):
+    xs = [pt[0] for s_ in shapes for pt in (s_.get("pts") or [s_["a"], s_["b"]])]
+    ys = [pt[1] for s_ in shapes for pt in (s_.get("pts") or [s_["a"], s_["b"]])]
+    g = frame(p, 0, 0, 1, 1, None, name=name, clip=False)
+    for s_ in shapes:
+        if s_["k"] == "poly": poly(g, s_["pts"], s_.get("fill"), s_.get("stroke"), s_.get("sw", 1.5), s_.get("op"))
+        else: seg(g, s_["a"], s_["b"], s_["stroke"], s_["sw"], s_.get("op"))
+    return g
+
+
+def mark(p, x, y, R, name="logo/mark", **kw):
+    g = frame(p, x, y, 2 * R, 2 * R, None, name=name, clip=False)
+    for s_ in mark_shapes(R, **kw):
+        if s_["k"] == "poly": poly(g, s_["pts"], s_.get("fill"), s_.get("stroke"), s_.get("sw", 1.5), s_.get("op"))
+        else: seg(g, s_["a"], s_["b"], s_["stroke"], s_["sw"], s_.get("op"))
+    return g
+
+
+def mark_slice(p, x, y, a, name="logo/mark-b", **kw):
+    g = frame(p, x, y, 2 * a, 2 * a, None, name=name, clip=False)
+    for s_ in slice_shapes(a, **kw):
+        poly(g, s_["pts"], s_.get("fill"), s_.get("stroke"), s_.get("sw", 1), s_.get("op"))
+    return g
+
+
+def wordmark(p, x, y, size, fill="foreground"):
+    return T(p, "CORA", x, y, size=size, fill=fill, weight="SemiBold", ls="14%", name="logo/wordmark")
+
+
+def lockup(p, x, y, R, fg="foreground", core="ring", under="background"):
+    mark(p, x, y, R, fg=fg, core=core, under=under)
+    wordmark(p, x + 2 * R + R * 0.45, y + R - R * 0.62, int(R * 1.05), fg)
+
+
+def appicon(p, x, y, size, fill="panel", stroke="border"):
+    g = frame(p, x, y, size, size, fill, r=max(3, int(size * 0.22)), stroke=stroke, name=f"app-icon/{size}", clip=False)
+    R = size * 0.34
+    mark(g, size / 2 - R, size / 2 - R, R, under=fill)
+    return g
+
+
+def sub(p, x, y, w, h, fill="background", light=False, r=12, stroke="border", name=None):
+    g = frame(p, x, y, w, h, fill, r, name=name, stroke=stroke, clip=False)
+    if light:
+        S.append({"command": "variable.setMode", "params": {"ids": [{"$ref": g}], "collection": "CORA", "mode": "Light"}})
+    return g
+
+
+def sheet(name, gx, gy, h, title, subtitle):
+    f = node("frame", None, gx, gy, W, h, name, fill="background", clip=True)
+    mark(f, 64, 40, 14, under="background")
+    T(f, title, 104, 40, size=20, weight="SemiBold")
+    T(f, subtitle, 104, 68, size=12, fill="muted")
+    return f
 
 # ---------- ikon ----------
 STATUS = {"starting": "idle", "idle": "idle", "working": "working", "waiting": "waiting",
@@ -120,9 +263,9 @@ def SI(p, x, y, kind, s=14):
     if kind == "idle":
         ring(g, 0, 0, s, col)
     elif kind == "starting":
-        ring(g, 0, 0, s, col, op=0.35); ring(g, 0, 0, s, col, 2, arc=(-90, 90))
+        ring(g, 0, 0, s, col, op=0.35); arc(g, s / 2, s / 2, s / 2 - 1, -90, 90, col, 2)
     elif kind == "working":
-        ring(g, 0, 0, s, col, op=0.35); ring(g, 0, 0, s, col, 2, arc=(-90, 270))
+        ring(g, 0, 0, s, col, op=0.35); arc(g, s / 2, s / 2, s / 2 - 1, -90, 270, col, 2)
     elif kind == "waiting":
         ring(g, 0, 0, s, col)
         T(g, "?", 0, max(0, s / 2 - 7), size=max(9, int(s * 0.7)), fill=col, w=s, align="center", weight="SemiBold")
@@ -206,16 +349,16 @@ LABEL = {"workspace": "Workspace", "tugas": "Tugas", "aktivitas": "Aktivitas", "
 def window(name, gx, gy, light=False):
     f = node("frame", None, gx, gy, W, H, name, fill="background", clip=True)
     if light:
-        S.append({"command": "variable.setMode", "params": {"ids": [{"$ref": f}], "collection": "TeamDeck", "mode": "Light"}})
+        S.append({"command": "variable.setMode", "params": {"ids": [{"$ref": f}], "collection": "CORA", "mode": "Light"}})
     return f
 
 
-def chrome(f, active, status_text="2 jalan · 1 limit", bar="Checkpoint terakhir 18:42 · a1b2c3d · belum di-push", bar_state="saved", theme="Dark"):
+def chrome(f, active, status_text="2 jalan · 1 limit", bar="Checkpoint terakhir 18:42 · a1b2c3d · belum di-push", bar_state="saved", theme="Dark", ver="GUI · Versi Full"):
     box(f, 0, 0, W, 36, "panel", name="Title bar")
     box(f, 0, 35, W, 1, "border")
-    box(f, 14, 10, 16, 16, "ring", 4, name="App mark")
-    T(f, "T", 14, 10, size=11, fill="background", w=16, align="center", weight="SemiBold")
+    mark(f, 12, 10, 8, name="App mark", under="panel")
     T(f, "nama-app · repo", 40, 10, size=13, weight="Medium")
+    chip(f, 156, 7, ver, int(len(ver) * 6.2 + 18), fill="accent", tc="muted")
     # ringkasan jalan/limit
     pill = frame(f, W - 330, 7, 150, 22, "accent", 11, clip=False, name="Ringkasan")
     SI(pill, 9, 4, "working", 14)
@@ -255,7 +398,7 @@ def workspace(name, gx, gy, light):
     agents = [
         ("lead", "Lead", "working", "Bekerja", "Koordinasi · planning", "T-013", "12 mnt", "main · 9f0e21", False, 92),
         ("backend", "Coder", "limit", "Limit", "API dan database", "T-014", "", "wip/backend/T-014 · a1b2c3d", True, 114),
-        ("tester", "Tester", "idle", "Idle", "Tes dan reproduksi bug", "T-015", "", "tests/login · e72b1c", True, 92),
+        ("tester", "Tester", "idle", "Idle", "Tes dan reproduksi bug", "T-015", "", "agent/tester/T-015 · e72b1c", True, 92),
     ]
     y = 78
     for i, (n, role, s, lab, focus, task, dur, br, ck, hgt) in enumerate(agents):
@@ -314,15 +457,16 @@ def workspace(name, gx, gy, light):
     SI(f, 806, 80, "limit", 14)
     T(f, "backend", 826, 79, size=13, weight="Medium")
     T(f, "· Limit · T-014", 886, 80, size=12, fill="limit")
-    ban = frame(f, 805, 108, 271, 118, "panel", 8, stroke="success", sw=1, clip=False, name="Banner tersimpan")
+    ban = frame(f, 805, 108, 271, 150, "panel", 8, stroke="success", sw=1, clip=False, name="Banner tersimpan")
     check(ban, 14, 15, "success", 12)
     T(ban, "Tersimpan a1b2c3d", 34, 11, size=13, weight="Medium", fill="success")
-    T(ban, "Handoff T-014 siap. Alihkan ke worker lain atau tunggu pemulihan.", 14, 36, size=12, fill="muted", w=245)
-    btn(ban, 14, 80, 84, "Alihkan", "primary", 28)
-    btn(ban, 106, 80, 74, "Tunggu", "secondary", 28)
-    T(ban, "Lihat diff", 192, 87, size=12, fill="ring", weight="Medium")
-    for i, (s, c) in enumerate([("rate limit terdeteksi", "limit"), ("commit wip: a1b2c3d", "muted"), ("handoff: T-014.md", "muted")]):
-        T(f, s, 806, 244 + i * 18, size=11, fill=c, mono=True)
+    T(ban, "Handoff T-014 siap. Saran Lead: alihkan ke tester, yang tidak punya tugas aktif.", 14, 36, size=12, fill="muted", w=245)
+    btn(ban, 14, 84, 130, "Alihkan ke tester", "primary", 28)
+    btn(ban, 152, 84, 105, "Pilih sendiri", "secondary", 28)
+    T(ban, "Tunggu pemulihan", 14, 124, size=12, fill="ring", weight="Medium")
+    T(ban, "Lihat diff", 170, 124, size=12, fill="ring", weight="Medium")
+    for i, (s_, c) in enumerate([("rate limit terdeteksi", "limit"), ("snapshot wip: a1b2c3d", "muted"), ("handoff: T-014.md", "muted")]):
+        T(f, s_, 806, 276 + i * 18, size=11, fill=c, mono=True)
     box(f, 791, 460, 299, 1, "divider", name="Split horizontal")
     # panel tester
     SI(f, 806, 474, "idle", 14)
@@ -340,9 +484,9 @@ def workspace(name, gx, gy, light):
         T(f, n, x, 46, size=12, fill="foreground" if i == 0 else "muted", weight="Medium" if i == 0 else None)
     box(f, 1106, 68, 36, 2, "ring")
     box(f, 1090, 71, 350, 1, "border")
-    groups = [("Terhambat", [("limit", "T-014 · API login", "backend · dialihkan, menunggu pilihan")]),
+    groups = [("Terhambat", [("limit", "T-014 · API login", "backend · limit, menunggu pilihan")]),
               ("Dikerjakan", [("working", "T-013 · Rencana modul auth", "lead · 12 mnt")]),
-              ("Antre", [("idle", "T-015 · Tes login", "tester · menunggu T-014")])]
+              ("Ditugaskan", [("idle", "T-015 · Tes login", "tester · menunggu T-014")])]
     y = 86
     for gname, items in groups:
         label(f, gname, 1106, y); y += 20
@@ -361,13 +505,14 @@ def tugas(gx, gy):
     f = window("03-tugas-dark", gx, gy)
     chrome(f, "tugas")
     T(f, "Tugas", 64, 56, size=20, weight="SemiBold")
-    T(f, "nama-app · 9 tugas · 1 terhambat", 64, 84, size=12, fill="muted")
+    T(f, "nama-app · 8 tugas · 1 terhambat", 64, 84, size=12, fill="muted")
+    T(f, "MVP memakai empat status: Antre, Dikerjakan, Terhambat, Selesai. Ditugaskan dan Review hanya di versi Full.", 64, 100, size=11, fill="muted")
     for i, (lab, on) in enumerate([("Semua", True), ("backend", False), ("tester", False), ("lead", False)]):
         chip(f, 700 + i * 86, 60, lab, 78, fill="accent" if on else None, tc="foreground" if on else "muted")
     btn(f, W - 140, 56, 108, "+ Tugas", "primary", 30)
-    cols = [("Antre", "idle", [("T-016", "Refresh token", "backend", "idle", "wip/backend/T-016"), ("T-017", "Dokumentasi API", "docs", "idle", "")]),
-            ("Ditugaskan", "idle", [("T-015", "Tes login", "tester", "idle", "tests/login")]),
-            ("Dikerjakan", "working", [("T-013", "Rencana modul auth", "lead", "working", "main")]),
+    cols = [("Antre", "idle", [("T-016", "Refresh token", "backend", "idle", ""), ("T-017", "Dokumentasi API", "docs", "idle", "")]),
+            ("Ditugaskan", "idle", [("T-015", "Tes login", "tester", "idle", "")]),
+            ("Dikerjakan", "working", [("T-013", "Rencana modul auth", "lead", "working", "")]),
             ("Terhambat", "limit", [("T-014", "API login", "backend", "limit", "wip/backend/T-014")]),
             ("Review", "waiting", [("T-012", "Skema tabel users", "backend", "waiting", "agent/backend/T-012")]),
             ("Selesai", "success", [("T-011", "Setup repo dan worktree", "lead", "idle", ""), ("T-010", "Struktur vault", "lead", "idle", "")])]
@@ -377,6 +522,7 @@ def tugas(gx, gy):
         col = frame(f, x, 124, cw, 730, "panel", 10, clip=False, name=f"Kolom/{cn}", stroke="border")
         T(col, cn, 14, 12, size=13, weight="Medium")
         chip(col, cw - 38, 10, str(len(cards)), 26, fill="accent", tc="muted")
+        if cn in ("Ditugaskan", "Review"): chip(col, 14 + len(cn) * 8 + 8, 10, "Full", 40, fill="accent", tc="muted")
         for j, (tid, title, who, st, br) in enumerate(cards):
             c = frame(col, 10, 44 + j * 112, cw - 20, 100, "background", 8, clip=False, name="Task card", stroke="border")
             T(c, tid, 12, 10, size=11, fill="muted", mono=True)
@@ -386,7 +532,7 @@ def tugas(gx, gy):
             T(c, who, 12, 62, size=11, fill="muted")
             if br: T(c, br, 12, 78, size=10, fill="muted", mono=True, w=cw - 44, op=0.8)
         if cn == "Terhambat":
-            T(col, "Dialihkan, menunggu pilihan", 14, 160, size=11, fill="limit", w=cw - 28)
+            T(col, "Limit. Menunggu pilihan penerima.", 14, 160, size=11, fill="limit", w=cw - 28)
     return f
 
 
@@ -591,11 +737,11 @@ def pengaturan(gx, gy):
 # ---------- 08 Status dan dialog ----------
 def status(gx, gy):
     f = window("08-status-dan-dialog-dark", gx, gy)
-    chrome(f, "workspace")
+    chrome(f, "workspace", ver="MVP dan Full")
     T(f, "Status agent dan pesan simpan", 64, 52, size=20, weight="SemiBold")
     T(f, "Setiap status punya bentuk, label teks, dan padanan TUI. Warna hanya penguat.", 64, 82, size=12, fill="muted")
     lg = frame(f, 64, 116, 560, 740, "panel", 10, clip=False, stroke="border", name="Legenda status")
-    for i, h_ in enumerate([("Status", 16), ("GUI", 190), ("TUI", 400)]): label(lg, h_[0], h_[1], 16)
+    for i, h_ in enumerate([("Status", 16), ("GUI", 190), ("TUI", 400), ("Versi", 480)]): label(lg, h_[0], h_[1], 16)
     box(lg, 16, 40, 528, 1, "border")
     rows = [("starting", "Memulai", "cincin berputar abu", "…"), ("idle", "Idle", "titik kosong", "○"), ("working", "Bekerja", "cincin berputar", "◐"),
             ("waiting", "Menunggu Anda", "tanda tanya", "?"), ("limit", "Limit", "lingkaran tercoret", "⊘"), ("error", "Error", "silang", "✕"),
@@ -607,17 +753,18 @@ def status(gx, gy):
         T(lg, STATUS[k], 52, y + 30, size=11, fill="muted", mono=True)
         T(lg, d, 190, y + 14, size=12, fill="muted")
         T(lg, g, 400, y + 10, size=18, mono=True, fill=STATUS[k])
+        T(lg, "Full" if k == "waiting" else "MVP", 480, y + 14, size=12, fill="muted")
         box(lg, 16, y + 66, 528, 1, "border")
     # pesan simpan
     ms = frame(f, 648, 116, 728, 420, "panel", 10, clip=False, stroke="border", name="Pesan simpan")
     T(ms, "Pesan per keadaan", 16, 14, size=14, weight="Medium")
     msgs = [("limit", "backend kena limit. Menyimpan progres...", None, "muted"),
             ("success", "Tersimpan a1b2c3d. Menulis handoff...", "Lihat diff", "success"),
-            ("success", "Handoff T-014 siap.", "Alihkan", "success"),
+            ("success", "Handoff T-014 siap. Saran Lead: tester.", "Pilih penerima", "success"),
             ("error", "Progres BELUM tersimpan: git menolak commit.", "Coba lagi", "error"),
             ("waiting", "1 berkas tidak disertakan karena diduga secret.", "Lihat daftar", "waiting"),
-            ("waiting", "Commit tersimpan, handoff gagal ditulis.", "Coba lagi", "waiting"),
-            ("waiting", "Tersimpan lokal, belum di-push.", "Coba lagi", "waiting")]
+            ("waiting", "Commit a1b2c3d tersimpan, handoff gagal ditulis.", "Coba lagi", "waiting"),
+            ("waiting", "Tersimpan lokal a1b2c3d, belum di-push.", "Coba lagi", "waiting")]
     for i, (k, tx, act, c) in enumerate(msgs):
         y = 50 + i * 52
         r = frame(ms, 16, y, 696, 44, "background", 8, clip=False, stroke=c if c in ("error",) else "border")
@@ -626,7 +773,7 @@ def status(gx, gy):
         elif k == "error": SI(r, 13, 15, "error", 14)
         else: SI(r, 13, 15, "working", 14)
         T(r, tx, 38, 13, size=13)
-        if act: btn(r, 592, 8, 92, act, "secondary", 28)
+        if act: btn(r, 572, 8, 112, act, "secondary", 28)
     # dialog persetujuan
     dg = frame(f, 648, 556, 728, 300, "panel", 12, clip=False, stroke="border", name="Dialog persetujuan")
     T(dg, "Setujui merge ke main?", 24, 20, size=16, weight="SemiBold")
@@ -646,10 +793,11 @@ def status(gx, gy):
 def tui(gx, gy):
     f = window("09-tui-mvp-dark", gx, gy)
     T(f, "TUI MVP (ratatui)", 64, 40, size=20, weight="SemiBold")
+    chip(f, 260, 43, "Versi MVP", 72, fill="accent", tc="muted")
     T(f, "Satu warna teks per blok; di terminal asli ikon status berwarna sesuai token. Lebar 100 kolom ke atas.", 64, 70, size=12, fill="muted")
     term = frame(f, 64, 110, 1312, 440, "panel", 10, clip=True, stroke="border", name="Terminal")
     box(term, 0, 0, 1312, 28, "accent")
-    T(term, "TeamDeck · nama-app", 14, 6, size=12, fill="muted")
+    T(term, "CORA · nama-app", 14, 6, size=12, fill="muted")
     def hd(t, w): 
         t = f"─ {t} "
         return t + "─" * (w - len(t))
@@ -679,6 +827,291 @@ def tui(gx, gy):
     return f
 
 
+
+
+# ---------- pustaka ikon umum (kisi 24, garis 1.5) ----------
+def pl(g, pts, k, col, sw, closed=False):
+    pts = [(a * k, b * k) for a, b in pts]
+    if closed: return poly(g, pts, None, col, sw)
+    xs = [a for a, b in pts]; ys = [b for a, b in pts]
+    x0, y0 = min(xs), min(ys)
+    path = "M" + "L".join(f"{round(a-x0,2)} {round(b-y0,2)}" for a, b in pts)
+    pr = dict(fill=None, stroke=col, strokeWeight=sw, strokeCap="round", strokeJoin="round")
+    _k[0] += 1
+    ref = f"n{_k[0]}"
+    d = {"type": "vector", "x": round(x0, 2), "y": round(y0, 2), "path": path, "props": _conv(pr)}
+    if max(xs) - x0 > 0.05: d["width"] = round(max(xs) - x0, 2)
+    if max(ys) - y0 > 0.05: d["height"] = round(max(ys) - y0, 2)
+    if g: d["parent"] = {"$ref": g}
+    S.append({"command": "node.create", "as": ref, "params": d})
+    return ref
+
+
+def icon(p, kind, x, y, s=24, col="foreground"):
+    k = s / 24
+    sw = 1.5 if s <= 24 else 1.5 * k
+    g = frame(p, x, y, s, s, None, name=f"icon/{kind}", clip=False)
+    L = lambda pts, closed=False: pl(g, pts, k, col, sw, closed)
+    if kind == "plus": L([(12, 5), (12, 19)]); L([(5, 12), (19, 12)])
+    elif kind == "close": L([(6, 6), (18, 18)]); L([(18, 6), (6, 18)])
+    elif kind == "check": L([(5, 12.5), (10, 17.5), (19, 7)])
+    elif kind == "warning":
+        L([(12, 3.5), (21, 19.5), (3, 19.5)], True); L([(12, 10), (12, 14)]); L([(12, 16.6), (12, 16.8)])
+    elif kind == "lock":
+        box(g, 5 * k, 11 * k, 14 * k, 10 * k, None, 2 * k, stroke=col, sw=sw); L([(8, 11), (8, 8), (10, 5.5), (14, 5.5), (16, 8), (16, 11)])
+    elif kind == "search": ring(g, 4 * k, 4 * k, 12 * k, col, sw); L([(14, 14), (20, 20)])
+    elif kind == "send": L([(21, 3), (3, 11), (10.5, 13.5), (13, 21)], True); L([(10.5, 13.5), (21, 3)])
+    elif kind == "expand": L([(14, 4), (20, 4), (20, 10)]); L([(10, 20), (4, 20), (4, 14)]); L([(20, 4), (14, 10)]); L([(4, 20), (10, 14)])
+    elif kind == "terminal":
+        box(g, 3 * k, 5 * k, 18 * k, 14 * k, None, 2 * k, stroke=col, sw=sw); L([(7, 10), (10, 12.5), (7, 15)]); L([(12, 15.5), (16.5, 15.5)])
+    elif kind == "commit": ring(g, 8 * k, 8 * k, 8 * k, col, sw); L([(2, 12), (8, 12)]); L([(16, 12), (22, 12)])
+    elif kind == "branch":
+        ring(g, 5 * k, 3 * k, 5 * k, col, sw); ring(g, 5 * k, 16 * k, 5 * k, col, sw); ring(g, 15 * k, 6 * k, 5 * k, col, sw)
+        L([(7.5, 8), (7.5, 16)]); L([(17.5, 11), (17.5, 12.5), (7.5, 14)])
+    elif kind == "vault":
+        box(g, 5 * k, 4 * k, 14 * k, 16 * k, None, 2 * k, stroke=col, sw=sw); L([(9, 4), (9, 20)]); L([(12, 8.5), (16, 8.5)])
+    elif kind == "agent":
+        ring(g, 8.5 * k, 4 * k, 7 * k, col, sw); L([(4.5, 20), (5.5, 16), (9, 14), (15, 14), (18.5, 16), (19.5, 20)])
+    elif kind == "bell":
+        L([(6, 17), (6, 11), (8, 6.5), (12, 5), (16, 6.5), (18, 11), (18, 17)]); L([(4.5, 17), (19.5, 17)]); L([(10, 20), (14, 20)])
+    elif kind == "copy":
+        box(g, 8 * k, 8 * k, 12 * k, 12 * k, None, 2 * k, stroke=col, sw=sw); L([(16, 8), (16, 5.5), (5.5, 5.5), (5.5, 16), (8, 16)])
+    elif kind == "more":
+        for cx_ in (5, 12, 19): disc(g, (cx_ - 1.6) * k, 10.4 * k, 3.2 * k, col)
+    elif kind == "chevron": L([(6, 9.5), (12, 15.5), (18, 9.5)])
+    elif kind == "retry": arc(g, 12 * k, 12 * k, 8 * k, -50, 290, col, sw); L([(17.5, 3.5), (19.5, 7.5), (15, 8.5)])
+    elif kind == "skills": L([(12, 3), (14, 10), (21, 12), (14, 14), (12, 21), (10, 14), (3, 12), (10, 10)], True)
+    elif kind == "clock": ring(g, 3 * k, 3 * k, 18 * k, col, sw); L([(12, 7), (12, 12), (16, 14)])
+    return g
+
+
+# ---------- 10 Brand ----------
+def brand(gx, gy):
+    f = sheet("10-brand-cora", gx, gy, 900, "CORA · Brand", "Logo, penggunaan, dan area aman")
+    a = sub(f, 64, 112, 520, 560, "panel", name="Logo utama")
+    mark(a, 110, 100, 150, under="panel")
+    T(a, "Logo utama", 24, 440, size=15, weight="Medium")
+    T(a, "Kubus isometrik dengan inti yang bergeser sedikit ke kanan atas. Kerangka luar melambangkan tim agent, inti melambangkan Lead. Pergeseran membuatnya terbaca sebagai gerak, bukan simbol diam.", 24, 466, size=12, fill="muted", w=470)
+    d = sub(f, 608, 112, 376, 230, "panel", name="Lockup Dark")
+    lockup(d, 40, 70, 44, under="panel"); T(d, "Lockup horizontal · Dark", 20, 190, size=11, fill="muted")
+    l = sub(f, 1000, 112, 376, 230, "background", light=True, name="Lockup Light")
+    lockup(l, 40, 70, 44, under="background"); T(l, "Lockup horizontal · Light", 20, 190, size=11, fill="muted")
+    c = sub(f, 608, 362, 480, 160, "panel", name="Ikon aplikasi Dark")
+    x = 24
+    for sz in (96, 64, 48, 32, 16):
+        appicon(c, x, 24 + (96 - sz) // 2, sz, fill="background"); T(c, str(sz), x, 130, size=11, fill="muted", w=sz, align="center"); x += sz + 28
+    c2 = sub(f, 1100, 362, 276, 160, "panel", light=True, name="Ikon aplikasi Light")
+    appicon(c2, 24, 24, 96, fill="background"); appicon(c2, 148, 48, 48, fill="background")
+    T(c2, "96", 24, 130, size=11, fill="muted", w=96, align="center"); T(c2, "48", 148, 130, size=11, fill="muted", w=48, align="center")
+    e = sub(f, 608, 542, 372, 130, "panel", name="Area aman")
+    R = 34
+    box(e, 28, 22, 2 * R + 2 * R, 2 * R + R, None, 0, stroke="muted", sw=1)
+    mark(e, 28 + R, 22 + R / 2, R, under="panel")
+    T(e, "Area aman", 200, 26, size=13, weight="Medium"); T(e, "Beri ruang kosong sebesar satu jari-jari kubus di semua sisi. Jangan letakkan teks atau garis di dalamnya.", 200, 50, size=11, fill="muted", w=160)
+    u = sub(f, 996, 542, 380, 130, "panel", name="Penggunaan")
+    mark(u, 20, 24, 28, fg="foreground", core="foreground", under="panel", name="logo/mark-mono")
+    T(u, "Mono", 20, 90, size=11, fill="muted")
+    T(u, "Ukuran minimum", 100, 20, size=13, weight="Medium")
+    T(u, "Mark 16 px, lockup 96 px lebar. Jangan memutar kubus, memindah posisi inti, atau menambah bayangan.", 100, 44, size=11, fill="muted", w=262)
+    b = sub(f, 64, 692, 640, 160, "panel", name="Alternatif B")
+    mark_slice(b, 24, 26, 56, core="ring", under="panel")
+    T(b, "Alternatif B · lapisan tengah bergeser", 150, 26, size=13, weight="Medium")
+    T(b, "Cara membaca lain dari 'tengah bergeser': kubus tiga lapis, lapisan tengah digeser ke kanan. Lebih tegas sebagai gerak, tetapi di bawah 24 px detailnya cepat hilang. Belum dipilih.", 150, 52, size=11, fill="muted", w=470)
+    v = sub(f, 720, 692, 656, 160, "panel", name="Variasi warna")
+    for i, (lab, kw) in enumerate([("Penuh", dict(fg="foreground", core="ring")), ("Satu warna aksen", dict(fg="ring", core="ring")), ("Mono", dict(fg="foreground", core="foreground"))]):
+        mark(v, 36 + i * 210, 24, 44, under="panel", **kw); T(v, lab, 36 + i * 210 - 20, 124, size=11, fill="muted", w=128, align="center")
+    return f
+
+
+# ---------- 11 Token ----------
+def tokens_sheet(gx, gy):
+    f = sheet("11-token-cora", gx, gy, 1510, "CORA · Token dan dasar visual", "Sumber nilai: variabel koleksi CORA (Dark dan Light). Semua layar memakai variabel ini.")
+    p = sub(f, 64, 112, 720, 640, "panel", name="Warna")
+    T(p, "Warna", 16, 14, size=14, weight="Medium")
+    for lab, x in (("Token", 16), ("Dark", 200), ("Light", 340), ("Pakai", 480)): label(p, lab, x, 48)
+    box(p, 16, 70, 688, 1, "border")
+    for i, (n, (dk, lt)) in enumerate(tok.items()):
+        y = 82 + i * 38
+        T(p, n, 16, y + 7, size=12, mono=True)
+        box(p, 200, y, 28, 28, dk, 6, stroke="border"); T(p, dk, 236, y + 7, size=11, mono=True, fill="muted")
+        box(p, 340, y, 28, 28, lt, 6, stroke="border"); T(p, lt, 376, y + 7, size=11, mono=True, fill="muted")
+        T(p, use.get(n, ""), 480, y + 7, size=12, fill="muted", w=210)
+    q = sub(f, 808, 112, 568, 440, "panel", name="Tipografi")
+    T(q, "Tipografi", 16, 14, size=14, weight="Medium")
+    T(q, "Inter di mockup. Produksi: Geist, cadangan Segoe UI. Mono: Cascadia Code, cadangan Consolas.", 16, 36, size=11, fill="muted", w=530)
+    rows = [("Aa 28", 28, "SemiBold", "28/34 · Angka KPI"), ("Judul layar", 20, "SemiBold", "20/26 · Judul layar"), ("Judul kartu", 16, "SemiBold", "16/22 · Dialog, panel"),
+            ("Isi dan nama agent", 14, "Medium", "14/20 · Isi utama"), ("Baris padat dan tombol", 13, None, "13/18 · Daftar, tombol"), ("Path dan keterangan", 12, None, "12/16 · Keterangan"),
+            ("LABEL KATEGORI", 11, "Medium", "11/14 · Kapital, +8%")]
+    y = 72
+    for sample, sz, wt, spec in rows:
+        T(q, sample, 16, y, size=sz, weight=wt, fill="foreground")
+        T(q, spec, 330, y + max(0, (sz - 12) // 2), size=11, fill="muted", w=222, align="right")
+        y += sz + 22
+    T(q, "git commit -m \"feat: checkpoint\"", 16, y + 4, size=13, mono=True); T(q, "13/20 · Terminal dan hash", 330, y + 6, size=11, fill="muted", w=222, align="right")
+    r = sub(f, 808, 572, 568, 180, "panel", name="Jarak")
+    T(r, "Jarak", 16, 14, size=14, weight="Medium"); T(r, "Kelipatan 4 px. Celah standar antar kartu 8, padding panel 16.", 16, 36, size=11, fill="muted")
+    x = 16
+    for v in (4, 8, 12, 16, 24, 32, 48):
+        box(r, x, 74, v, v, "ring", 2, op=0.85); T(r, str(v), x, 74 + 52 + 8, size=11, fill="muted", w=max(v, 24), align="center"); x += max(v, 24) + 20
+    t = sub(f, 64, 772, 720, 220, "panel", name="Radius")
+    T(t, "Radius", 16, 14, size=14, weight="Medium")
+    x = 16
+    for rr, lab, use_ in ((4, "4", "Key cap"), (6, "6", "Tombol, input"), (8, "8", "Banner, kartu kecil"), (10, "10", "Kartu"), (12, "12", "Dialog"), (999, "Penuh", "Chip, badge")):
+        box(t, x, 56, 84, 64, "accent", min(rr, 32), stroke="border"); T(t, lab, x, 130, size=12, weight="Medium", w=84, align="center"); T(t, use_, x, 150, size=11, fill="muted", w=84, align="center"); x += 112
+    u = sub(f, 808, 772, 568, 220, "panel", name="Elevasi")
+    T(u, "Elevasi", 16, 14, size=14, weight="Medium")
+    for i, (lab, d_) in enumerate((("0 · Garis", "Kartu, panel"), ("1 · Halus", "Menu, tooltip"), ("2 · Melayang", "Dialog"))):
+        bx = frame(u, 24 + i * 180, 60, 150, 80, "panel" if i == 0 else "accent", 10, clip=False, stroke="border")
+        if i == 1: S[-1]["params"]["props"]["effects"] = [{"type": "dropShadow", "offset": [0, 2], "radius": 6, "color": "#00000040"}]
+        if i == 2: S[-1]["params"]["props"]["effects"] = [{"type": "dropShadow", "offset": [0, 12], "radius": 28, "color": "#00000099"}]
+        T(u, lab, 24 + i * 180, 156, size=12, weight="Medium"); T(u, d_, 24 + i * 180, 176, size=11, fill="muted")
+    v = sub(f, 64, 1012, 720, 300, "panel", name="Garis dan fokus")
+    T(v, "Garis dan fokus", 16, 14, size=14, weight="Medium")
+    for i, (lab, tk, wd, d_) in enumerate((("border", "border", 1, "Garis tipis dekoratif: kartu, input"), ("divider", "divider", 1, "Pembagi panel, harus terlihat"), ("ring", "ring", 2, "Fokus keyboard, kolom aktif"))):
+        y = 52 + i * 38
+        box(v, 16, y + 8, 120, wd, tk); T(v, lab, 156, y, size=12, mono=True); T(v, d_, 260, y, size=12, fill="muted")
+    T(v, "Cincin fokus 2 px, kontras ≥ 3:1 terhadap latar, tidak boleh dihilangkan.", 16, 160, size=11, fill="muted")
+    w_ = sub(f, 808, 1012, 568, 300, "panel", name="Tata letak jendela")
+    T(w_, "Tata letak jendela", 16, 14, size=14, weight="Medium"); T(w_, "Skala 0,25 dari 1440 × 900", 16, 36, size=11, fill="muted")
+    ox, oy = 16, 64
+    box(w_, ox, oy, 360, 9, "accent", 0, stroke="border")
+    box(w_, ox, oy + 9, 10, 210, "accent", 0, stroke="border")
+    box(w_, ox + 10, oy + 9, 70, 210, "panel", 0, stroke="border"); T(w_, "Kiri 280", ox + 16, oy + 18, size=10, fill="muted")
+    box(w_, ox + 80, oy + 9, 192.5, 210, "background", 0, stroke="border"); T(w_, "Tengah (panel terminal)", ox + 90, oy + 18, size=10, fill="muted")
+    box(w_, ox + 272.5, oy + 9, 87.5, 210, "panel", 0, stroke="border"); T(w_, "Kanan 350", ox + 280, oy + 18, size=10, fill="muted")
+    box(w_, ox, oy + 219, 360, 6, "accent", 0, stroke="border")
+    T(w_, "Title bar 36, rail 40, status bar 24 px.", 392, 70, size=11, fill="muted", w=160)
+    T(w_, "Minimum jendela 1024 × 640. Sidebar kanan menutup otomatis di bawah 1310 px.", 392, 112, size=11, fill="muted", w=160)
+    m = sub(f, 64, 1332, 1312, 150, "panel", name="Umpan balik dan gerak")
+    T(m, "Umpan balik dan gerak", 16, 14, size=14, weight="Medium")
+    items = [("< 100 ms", "Tanpa indikator"), ("Sampai 1 s", "Tombol nonaktif"), ("1–3 s", "Spinner"), ("> 3 s", "Sebut tahapnya"), ("150 ms", "Transisi panel"), ("Hemat gerak", "Tanpa animasi, bentuk ikon tetap")]
+    for i, (a_, b_) in enumerate(items):
+        T(m, a_, 16 + i * 214, 60, size=16, weight="SemiBold"); T(m, b_, 16 + i * 214, 88, size=12, fill="muted", w=190)
+    return f
+
+
+# ---------- 12 Komponen ----------
+def agent_card(p, x, y, n, role, st, focus, task, br, selected=False, warn_=None, w=252, h=110):
+    c = frame(p, x, y, w, h, "accent" if selected else "background", 10, clip=False, stroke="ring" if selected else "border", name=f"component/agent-card/{n}")
+    SI(c, 12, 13, st, 14)
+    T(c, n, 34, 10, size=14, weight="Medium"); T(c, role, w - 80, 11, size=12, fill="muted", w=68, align="right")
+    T(c, focus, 34, 32, size=12, fill="muted"); T(c, task, 34, 52, size=12, fill=STATUS[st] if st != "idle" else "idle")
+    T(c, br, 34, 72, size=11, fill="muted", mono=True)
+    if warn_: warn(c, 12, 92, "waiting", 12); T(c, warn_, 30, 91, size=11, fill="waiting")
+    return c
+
+
+def components(gx, gy):
+    f = sheet("12-komponen-cora", gx, gy, 1130, "CORA · Komponen", "Keadaan: default, hover, fokus, nonaktif. Satu tombol utama per alur; Batal tidak berwarna.")
+    P = sub(f, 64, 112, 640, 270, "panel", name="Tombol")
+    T(P, "Tombol", 16, 14, size=14, weight="Medium")
+    for j, h_ in enumerate(("Default", "Hover", "Fokus", "Nonaktif")): label(P, h_, 120 + j * 128, 48)
+    for i, (kd, lab) in enumerate((("primary", "Utama"), ("secondary", "Sekunder"), ("ghost", "Ghost"), ("danger", "Hapus"))):
+        y = 76 + i * 46
+        T(P, kd, 16, y + 7, size=12, mono=True, fill="muted")
+        for j in range(4):
+            x = 120 + j * 128
+            b = btn(P, x, y, 112, lab, kd, 30)
+            if j == 1: box(P, x, y, 112, 30, "foreground", 6, op=0.12)
+            if j == 2: box(P, x - 3, y - 3, 118, 36, None, 8, stroke="ring", sw=2)
+            if j == 3: box(P, x, y, 112, 30, "panel", 6, op=0.6)
+    I = sub(f, 728, 112, 648, 270, "panel", name="Input")
+    T(I, "Input", 16, 14, size=14, weight="Medium")
+    for i, (lab, val, mode) in enumerate((("Nama agent", "backend", "default"), ("Fokus", "API dan database", "fokus"), ("Pola owns", "src/api/**", "error"), ("Model", "Tidak tersedia", "off"))):
+        x, y = 16 + (i % 2) * 316, 48 + (i // 2) * 112
+        T(I, lab, x, y, size=12, weight="Medium")
+        fx = frame(I, x, y + 22, 296, 38, "background", 6, clip=False, stroke={"default": "border", "fokus": "ring", "error": "error", "off": "border"}[mode], sw=2 if mode in ("fokus", "error") else 1)
+        T(fx, val, 12, 10, size=13, fill="muted" if mode == "off" else "foreground")
+        if mode == "off": box(fx, 0, 0, 296, 38, "panel", 6, op=0.5)
+        hint = {"default": "Huruf kecil, tanpa spasi.", "fokus": "Tampil di kartu agent.", "error": "Pola tidak valid: ** harus di akhir.", "off": "Login belum selesai."}[mode]
+        if mode == "error": SI(I, x, y + 68, "error", 12); T(I, hint, x + 18, y + 67, size=11, fill="error")
+        else: T(I, hint, x, y + 67, size=11, fill="muted")
+    C = sub(f, 64, 402, 640, 200, "panel", name="Chip, toggle, key")
+    T(C, "Chip, toggle, key", 16, 14, size=14, weight="Medium")
+    chip(C, 16, 52, "Semua", 62, fill="accent"); chip(C, 86, 52, "backend", 70, fill=None, tc="muted"); chip(C, 164, 52, "src/api/**", mono=True)
+    for i, k_ in enumerate(("Ctrl", "G")):
+        kc = frame(C, 300 + i * 52, 48, 44, 28, "accent", 4, stroke="border", clip=False); T(kc, k_, 0, 6, size=12, mono=True, w=44, align="center")
+    for i, on in enumerate((True, False)):
+        tg = frame(C, 16 + i * 120, 110, 40, 22, "ring" if on else "accent", 11, clip=False); disc(tg, 20 if on else 2, 2, 18, "background" if on else "muted")
+        T(C, "Aktif" if on else "Mati", 64 + i * 120, 113, size=12, fill="muted")
+    seg_ = frame(C, 16, 150, 300, 32, "background", 8, clip=False, stroke="border")
+    for i, (lab, on) in enumerate((("Dark", True), ("Light", False), ("Sistem", False))):
+        if on: box(seg_, 3, 3, 96, 26, "accent", 6)
+        T(seg_, lab, 3 + i * 98, 8, size=12, w=96, align="center", fill="foreground" if on else "muted", weight="Medium" if on else None)
+    N = sub(f, 728, 402, 648, 200, "panel", name="Tab dan rail")
+    T(N, "Tab dan rail", 16, 14, size=14, weight="Medium")
+    for i, (n_, s_) in enumerate((("lead", "working"), ("backend", "limit"), ("tester", "idle"))):
+        x = 16 + i * 120
+        if i == 0: box(N, x - 8, 48, 112, 32, "background")
+        SI(N, x, 57, s_, 14); T(N, n_, x + 20, 56, size=13, weight="Medium" if i == 0 else None, fill="foreground" if i == 0 else "muted")
+    box(N, 8, 80, 112, 2, "ring")
+    for i, st_ in enumerate(("Default", "Hover", "Aktif")):
+        x = 16 + i * 100
+        box(N, x, 110, 28, 28, "accent" if st_ != "Default" else None, 6)
+        if st_ == "Aktif": box(N, x - 6, 116, 2, 16, "ring", 1)
+        rail_icon(N, "workspace", x + 14, 124, "foreground" if st_ == "Aktif" else "muted"); T(N, st_, x - 12, 146, size=11, fill="muted", w=52, align="center")
+    T(N, "Tooltip rail muncul setelah 400 ms.", 330, 120, size=11, fill="muted")
+    K = sub(f, 64, 622, 1312, 160, "panel", name="Kartu agent")
+    T(K, "Kartu agent", 16, 14, size=14, weight="Medium")
+    cards = [("lead", "Lead", "working", "Koordinasi", "T-013 · Bekerja · 12 mnt", "main · 9f0e21", True, None),
+             ("backend", "Coder", "limit", "API dan database", "T-014 · Limit", "wip/backend/T-014", False, None),
+             ("tester", "Tester", "idle", "Tes dan bug", "T-015 · Idle", "agent/tester/T-015 · e72b1c", False, None),
+             ("docs", "Docs", "unverified", "Dokumentasi", "Belum diverifikasi", "agent/docs/T-017 · —", False, None),
+             ("web", "Coder", "error", "UI", "T-018 · Error", "agent/web/T-018", False, None)]
+    for i, c_ in enumerate(cards):
+        agent_card(K, 16 + i * 252, 44, *c_[:7], warn_=c_[7], w=240, h=100)
+    B = sub(f, 64, 802, 640, 300, "panel", name="Banner")
+    T(B, "Banner", 16, 14, size=14, weight="Medium")
+    bs = [("success", "Tersimpan a1b2c3d. Handoff T-014 siap.", "Alihkan", "success"), ("waiting", "Tersimpan lokal a1b2c3d, belum di-push.", "Coba lagi", "waiting"),
+          ("error", "Progres BELUM tersimpan: git menolak commit.", "Coba lagi", "error"), ("idle", "Checkpoint terakhir 18:42 · a1b2c3d.", "Lihat", "border")]
+    for i, (k_, tx, ac, col) in enumerate(bs):
+        r_ = frame(B, 16, 48 + i * 60, 608, 48, "background", 8, clip=False, stroke=col)
+        if k_ == "success": check(r_, 14, 18, "success", 12)
+        elif k_ == "waiting": warn(r_, 13, 17, "waiting", 14)
+        elif k_ == "error": SI(r_, 13, 17, "error", 14)
+        else: SI(r_, 13, 17, "idle", 14)
+        T(r_, tx, 38, 15, size=13); btn(r_, 500, 10, 92, ac, "secondary", 28)
+    D = sub(f, 728, 802, 648, 300, "panel", name="Dialog dan lain-lain")
+    T(D, "Dialog, tooltip, progres", 16, 14, size=14, weight="Medium")
+    dg = frame(D, 16, 48, 330, 200, "background", 12, clip=False, stroke="border")
+    S[-1]["params"]["props"]["effects"] = [{"type": "dropShadow", "offset": [0, 12], "radius": 28, "color": "#00000099"}]
+    T(dg, "Hapus agent?", 20, 18, size=16, weight="SemiBold"); T(dg, "Worktree dan profil login agent ini ikut dihapus. Tindakan ini tidak bisa dibatalkan.", 20, 48, size=12, fill="muted", w=290)
+    btn(dg, 20, 150, 90, "Batal", "secondary", 34); btn(dg, 118, 150, 110, "Hapus", "danger", 34)
+    box(dg, 18, 148, 94, 38, None, 8, stroke="ring", sw=2)
+    tp = frame(D, 372, 52, 250, 36, "accent", 6, clip=False, stroke="border"); T(tp, "Ctrl+G, lalu z: perbesar panel", 12, 9, size=12)
+    S[-1]["params"]["props"]["effects"] = [{"type": "dropShadow", "offset": [0, 2], "radius": 6, "color": "#00000040"}]
+    T(D, "Progres checkpoint", 372, 112, size=12, weight="Medium"); box(D, 372, 136, 250, 6, "accent", 3); box(D, 372, 136, 160, 6, "working", 3); T(D, "64% · menulis handoff", 372, 150, size=11, fill="muted")
+    T(D, "Keadaan kosong", 372, 188, size=12, weight="Medium"); T(D, "Belum ada agent di workspace ini.", 372, 208, size=12, fill="muted"); btn(D, 372, 232, 110, "+ Agent", "primary", 30)
+    return f
+
+
+# ---------- 13 Ikon ----------
+def icons_sheet(gx, gy):
+    f = sheet("13-ikon-cora", gx, gy, 900, "CORA · Ikon", "Kisi 24, garis 1,5, ujung bulat. Ukuran pakai 16 px; 24 px untuk legenda. Warna mengikuti teks. Implementasi memakai Lucide bila ada padanannya.")
+    s_ = sub(f, 64, 112, 1312, 220, "panel", name="Status")
+    T(s_, "Status agent (bentuk berbeda, bukan hanya warna)", 16, 14, size=14, weight="Medium")
+    names = [("starting", "Memulai"), ("idle", "Idle"), ("working", "Bekerja"), ("waiting", "Menunggu · Full"), ("limit", "Limit"), ("error", "Error"), ("unverified", "Tak terverifikasi"), ("stopped", "Berhenti")]
+    for i, (k_, lab) in enumerate(names):
+        x = 24 + i * 160
+        SI(s_, x + 6, 56, k_, 32); SI(s_, x + 6, 112, k_, 16); SI(s_, x + 40, 112, k_, 24)
+        T(s_, lab, x, 160, size=12, weight="Medium"); T(s_, STATUS[k_], x, 180, size=11, mono=True, fill="muted")
+    r_ = sub(f, 64, 352, 1312, 150, "panel", name="Navigasi")
+    T(r_, "Rail navigasi (16 px)", 16, 14, size=14, weight="Medium")
+    for i, k_ in enumerate(RAIL):
+        x = 40 + i * 180
+        rail_icon(r_, k_, x + 8, 66, "foreground"); T(r_, LABEL[k_], x - 52, 92, size=12, w=120, align="center")
+        T(r_, k_, x - 52, 112, size=11, mono=True, fill="muted", w=120, align="center")
+    g_ = sub(f, 64, 522, 1312, 300, "panel", name="Ikon umum")
+    T(g_, "Ikon umum", 16, 14, size=14, weight="Medium")
+    ks = ["plus", "close", "check", "warning", "lock", "search", "send", "expand", "terminal", "commit", "branch", "vault", "agent", "bell", "copy", "more", "chevron", "retry", "skills", "clock"]
+    for i, k_ in enumerate(ks):
+        x, y = 40 + (i % 10) * 128, 56 + (i // 10) * 116
+        box(g_, x - 12, y - 8, 72, 76, "background", 8, stroke="border")
+        icon(g_, k_, x + 0, y + 4, 24, "foreground"); icon(g_, k_, x + 34, y + 10, 16, "muted")
+        T(g_, k_, x - 12, y + 46, size=11, mono=True, fill="muted", w=72, align="center")
+    return f
+
+
 # ---------- susun halaman ----------
 GX, GY = 1520, 1000
 workspace("01-workspace-dark", 0, 0, False)
@@ -690,8 +1123,92 @@ wizard(GX * 2, GY)
 pengaturan(0, GY * 2)
 status(GX, GY * 2)
 tui(GX * 2, GY * 2)
+brand(0, GY * 3)
+tokens_sheet(GX, GY * 3)
+components(GX * 2, GY * 3)
+icons_sheet(0, GY * 3 + 1000)
 
 S += [{"command": "variable.export", "params": {"format": "css", "path": "tokens.css"}},
       {"command": "variable.export", "params": {"format": "json", "path": "tokens.variables.json"}}]
 json.dump(S, open('script.json', 'w'), ensure_ascii=False, indent=1)
 print(len(S), "steps")
+
+
+# ---------- aset brand: SVG, PNG, ICO (nilai hex dari token) ----------
+import os
+from PIL import Image, ImageDraw
+
+os.makedirs("brand", exist_ok=True)
+
+
+def hexof(name, mode):
+    return tok[name][0 if mode == "Dark" else 1] if name in tok else name
+
+
+def rgb(h):
+    return tuple(int(h[i:i + 2], 16) for i in (1, 3, 5))
+
+
+def svg_body(shapes, mode):
+    out = []
+    for s_ in shapes:
+        if s_["k"] == "poly":
+            pts = " ".join(f"{x:.2f},{y:.2f}" for x, y in s_["pts"])
+            a = f'fill="{hexof(s_["fill"], mode)}"' if s_.get("fill") else 'fill="none"'
+            if s_.get("fill") and s_.get("op") is not None: a += f' fill-opacity="{s_["op"]}"'
+            if s_.get("stroke"): a += f' stroke="{hexof(s_["stroke"], mode)}" stroke-width="{s_["sw"]:.2f}" stroke-linejoin="round"'
+            out.append(f'  <polygon points="{pts}" {a}/>')
+        else:
+            a = f'stroke="{hexof(s_["stroke"], mode)}" stroke-width="{s_["sw"]:.2f}" stroke-linecap="round"'
+            if s_.get("op") is not None: a += f' stroke-opacity="{s_["op"]}"'
+            out.append(f'  <line x1="{s_["a"][0]:.2f}" y1="{s_["a"][1]:.2f}" x2="{s_["b"][0]:.2f}" y2="{s_["b"][1]:.2f}" {a}/>')
+    return "\n".join(out)
+
+
+def write_svg(path, w, h, body, bg=None, mode="Dark", radius=0):
+    r = f'  <rect width="{w}" height="{h}" rx="{radius}" fill="{bg}"/>\n' if bg else ""
+    open(path, "w").write(f'<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n{r}{body}\n</svg>\n')
+
+
+for mode in ("Dark", "Light"):
+    bgname = hexof("background", mode)
+    sh = mark_shapes(116, fg=hexof("foreground", mode), core=hexof("ring", mode), under=bgname, cx=128, cy=128)
+    sh = [dict(s_, **({"fill": s_["fill"]} if s_.get("fill") else {})) for s_ in sh]
+    write_svg(f"brand/cora-mark-{mode.lower()}.svg", 256, 256, svg_body(sh, mode), bg=bgname if False else None)
+    # lockup
+    R = 40
+    sh2 = mark_shapes(R, fg=hexof("foreground", mode), core=hexof("ring", mode), under=bgname, cx=R + 8, cy=R + 8)
+    txt = f'  <text x="{2*R+8+R*0.45+8:.1f}" y="{R+8+R*0.38:.1f}" font-family="Inter, Segoe UI, sans-serif" font-weight="600" font-size="{R*1.05:.1f}" letter-spacing="{R*1.05*0.14:.1f}" fill="{hexof("foreground", mode)}">CORA</text>'
+    write_svg(f"brand/cora-lockup-{mode.lower()}.svg", 300, 2 * R + 16, svg_body(sh2, mode) + "\n" + txt)
+
+# ikon aplikasi (Dark): kotak bulat panel + border
+ICON_BG = hexof("panel", "Dark")
+shi = mark_shapes(0.34 * 256, fg=hexof("foreground", "Dark"), core=hexof("ring", "Dark"), under=ICON_BG, cx=128, cy=128)
+write_svg("brand/cora-icon.svg", 256, 256, svg_body(shi, "Dark"), bg=ICON_BG, radius=56)
+
+
+def render_icon(size, mode="Dark"):
+    N = size * 4
+    canvas = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+    bg = rgb(hexof("panel", mode))
+    ImageDraw.Draw(canvas).rounded_rectangle([0, 0, N - 1, N - 1], radius=int(N * 0.22), fill=bg + (255,), outline=rgb(hexof("border", mode)) + (255,), width=max(1, N // 128))
+    for s_ in mark_shapes(0.34 * N, fg=hexof("foreground", mode), core=hexof("ring", mode), under=hexof("panel", mode), cx=N / 2, cy=N / 2):
+        layer = Image.new("RGBA", (N, N), (0, 0, 0, 0))
+        d = ImageDraw.Draw(layer)
+        if s_["k"] == "poly":
+            if s_.get("fill"):
+                a = int(255 * (s_["op"] if s_.get("op") is not None else 1))
+                d.polygon(s_["pts"], fill=rgb(hexof(s_["fill"], mode)) + (a,))
+            if s_.get("stroke"):
+                pts = list(s_["pts"]) + [s_["pts"][0], s_["pts"][1]]
+                d.line(pts, fill=rgb(hexof(s_["stroke"], mode)) + (255,), width=max(1, int(s_["sw"])), joint="curve")
+        else:
+            a = int(255 * (s_.get("op") or 1))
+            d.line([s_["a"], s_["b"]], fill=rgb(hexof(s_["stroke"], mode)) + (a,), width=max(1, int(s_["sw"])))
+        canvas = Image.alpha_composite(canvas, layer)
+    return canvas.resize((size, size), Image.LANCZOS)
+
+
+render_icon(512).save("brand/cora-icon-512.png")
+render_icon(256).save("brand/cora.ico", sizes=[(16, 16), (24, 24), (32, 32), (48, 48), (64, 64), (128, 128), (256, 256)])
+print("brand assets ok")

@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="300" height="96" viewBox="0 0 300 96">
+  <polygon points="48.00,8.00 82.64,28.00 48.00,48.00 13.36,28.00" fill="#ECEEF0" fill-opacity="0.1"/>
+  <polygon points="13.36,28.00 48.00,48.00 48.00,88.00 13.36,68.00" fill="#ECEEF0" fill-opacity="0.05"/>
+  <polygon points="82.64,28.00 82.64,68.00 48.00,88.00 48.00,48.00" fill="#ECEEF0" fill-opacity="0.16"/>
+  <polygon points="48.00,8.00 82.64,28.00 82.64,68.00 48.00,88.00 13.36,68.00 13.36,28.00" fill="none" stroke="#ECEEF0" stroke-width="3.00" stroke-linejoin="round"/>
+  <line x1="48.00" y1="48.00" x2="13.36" y2="28.00" stroke="#ECEEF0" stroke-width="2.25" stroke-linecap="round" stroke-opacity="0.6"/>
+  <line x1="48.00" y1="48.00" x2="82.64" y2="28.00" stroke="#ECEEF0" stroke-width="2.25" stroke-linecap="round" stroke-opacity="0.6"/>
+  <line x1="48.00" y1="48.00" x2="48.00" y2="88.00" stroke="#ECEEF0" stroke-width="2.25" stroke-linecap="round" stroke-opacity="0.6"/>
+  <polygon points="52.80,26.40 68.04,35.20 68.04,52.80 52.80,61.60 37.56,52.80 37.56,35.20" fill="#0F1113"/>
+  <polygon points="52.80,26.40 68.04,35.20 52.80,44.00 37.56,35.20" fill="#5BB8AA"/>
+  <polygon points="37.56,35.20 52.80,44.00 52.80,61.60 37.56,52.80" fill="#5BB8AA" fill-opacity="0.55"/>
+  <polygon points="68.04,35.20 68.04,52.80 52.80,61.60 52.80,44.00" fill="#5BB8AA" fill-opacity="0.8"/>
+  <text x="114.0" y="63.2" font-family="Inter, Segoe UI, sans-serif" font-weight="600" font-size="42.0" letter-spacing="5.9" fill="#ECEEF0">CORA</text>
+</svg>

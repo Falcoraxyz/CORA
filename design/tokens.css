@@ -1,4 +1,4 @@
-/* TeamDeck · Dark */
+/* CORA · Dark */
 :root {
   --background: #0F1113;
   --panel: #171A1D;
@@ -15,8 +15,8 @@
   --success: #3FB950;
   --error: #FF6B63;
 }
-/* TeamDeck · Light */
-[data-teamdeck="Light"] {
+/* CORA · Light */
+[data-cora="Light"] {
   --background: #FFFFFF;
   --panel: #F6F7F8;
   --accent: #E9ECEF;

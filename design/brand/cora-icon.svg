@@ -1,0 +1,14 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <rect width="256" height="256" rx="56" fill="#171A1D"/>
+  <polygon points="128.00,40.96 203.38,84.48 128.00,128.00 52.62,84.48" fill="#ECEEF0" fill-opacity="0.1"/>
+  <polygon points="52.62,84.48 128.00,128.00 128.00,215.04 52.62,171.52" fill="#ECEEF0" fill-opacity="0.05"/>
+  <polygon points="203.38,84.48 203.38,171.52 128.00,215.04 128.00,128.00" fill="#ECEEF0" fill-opacity="0.16"/>
+  <polygon points="128.00,40.96 203.38,84.48 203.38,171.52 128.00,215.04 52.62,171.52 52.62,84.48" fill="none" stroke="#ECEEF0" stroke-width="6.53" stroke-linejoin="round"/>
+  <line x1="128.00" y1="128.00" x2="52.62" y2="84.48" stroke="#ECEEF0" stroke-width="4.90" stroke-linecap="round" stroke-opacity="0.6"/>
+  <line x1="128.00" y1="128.00" x2="203.38" y2="84.48" stroke="#ECEEF0" stroke-width="4.90" stroke-linecap="round" stroke-opacity="0.6"/>
+  <line x1="128.00" y1="128.00" x2="128.00" y2="215.04" stroke="#ECEEF0" stroke-width="4.90" stroke-linecap="round" stroke-opacity="0.6"/>
+  <polygon points="138.44,81.00 171.61,100.15 171.61,138.44 138.44,157.59 105.28,138.44 105.28,100.15" fill="#171A1D"/>
+  <polygon points="138.44,81.00 171.61,100.15 138.44,119.30 105.28,100.15" fill="#5BB8AA"/>
+  <polygon points="105.28,100.15 138.44,119.30 138.44,157.59 105.28,138.44" fill="#5BB8AA" fill-opacity="0.55"/>
+  <polygon points="171.61,100.15 171.61,138.44 138.44,157.59 138.44,119.30" fill="#5BB8AA" fill-opacity="0.8"/>
+</svg>
