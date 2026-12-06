@@ -60,6 +60,9 @@ Dokumen ini memuat dua versi: **MVP** (membuktikan konsep inti secepat mungkin) 
 | Checkpoint | Catatan progres agent (fakta git, fakta sistem, ringkasan agent) |
 | Handoff | Dokumen serah terima tugas di vault |
 | Standby | Agent cadangan yang dapat mengambil alih |
+| Tab Claude Web | Tab berisi claude.ai milik satu akun yang dipakai manusia; bukan agent dan tidak dikendalikan core (versi Full) |
+| Paket handoff | Berkas `HANDOFF.md` yang disusun core dari fakta git dan sistem agar akun lain bisa melanjutkan tugas (versi Full) |
+| Prompt pengambilalihan | Teks perintah dari templat yang ditempel pengguna ke akun pengganti agar membaca paket handoff dan melanjutkan (versi Full) |
 
 ## 6. Perbandingan versi
 
@@ -79,6 +82,7 @@ Dokumen ini memuat dua versi: **MVP** (membuktikan konsep inti secepat mungkin) 
 | Keamanan secret | Folder ber-ACL, .gitignore otomatis | Windows Credential Manager, pemindaian secret, audit log |
 | Distribusi | `cargo build`, zip portabel | Installer MSI/MSIX, penandatanganan kode, auto-update |
 | Telemetri/log | Log berkas | Log terstruktur, ekspor diagnostik |
+| Tab Claude Web dan handoff antar-akun | Tidak | Ya (H-01 sampai H-06), digerakkan manusia; lihat B2 dan C10 |
 
 ---
 
@@ -253,6 +257,18 @@ Menjadikan CORA aplikasi harian yang andal, nyaman, aman, dan dapat dipasang ole
 - Mode permission per role (mis. Reviewer hanya baca).
 - Isolasi worktree dan penolakan operasi di luar folder workspace.
 
+### Tab Claude Web dan handoff antar-akun
+
+Tujuan: saat sebuah akun kena limit, pekerjaannya dapat dilanjutkan di akun lain (termasuk akun claude.ai) tanpa menjelaskan ulang. Semua langkah yang menyentuh akun web digerakkan manusia. Fitur ini bukan cara menghindari batas pemakaian dan tidak dipromosikan seperti itu (Constitution, Batasan Proyek).
+
+- **H-01 Tab Claude Web.** Tab berisi tampilan web claude.ai dengan profil terpisah per akun (cookie dan login tidak tercampur). Pengguna login dan mengetik sendiri. Core tidak menyuntik script, tidak mengirim prompt, dan tidak membaca isi halaman.
+- **H-02 Paket handoff.** Saat limit atau atas permintaan, core menyusun `HANDOFF.md` dari fakta git dan sistem (format C10) dan menyimpannya di vault dan repo. Lead dan LLM hanya boleh menambah ringkasan, bukan menggantikan fakta (Constitution I).
+- **H-03 Prompt pengambilalihan.** Tombol "Salin prompt pengambilalihan" menyalin templat C10 berisi tujuan, repo, branch, dan aturan kerja. Pengguna sendiri yang menempelnya ke akun pengganti.
+- **H-04 Branch per akun.** Akun pengganti bekerja di `work/<akun>-<tugas>`, tidak pernah di `main`. Menggabungkan ke `main` tetap menunggu persetujuan pengguna (Constitution IV).
+- **H-05 Mode A, terima hasil (bawaan).** Akun pengganti mengeluarkan patch atau berkas lengkap. Pengguna menempelnya ke kotak "Terima hasil"; core memeriksa, memindai secret, menerapkan ke branch H-04, commit, dan push dengan kredensial lokal. Kredensial tidak melewati LLM (Constitution V).
+- **H-06 Mode B, push mandiri (opsional, belum diizinkan).** Akun pengganti clone dan push sendiri dari sandbox-nya ke branch H-04. Ini menaruh kredensial GitHub di lingkungan LLM, bertentangan dengan Constitution V. Hanya boleh dibangun setelah pemilik proyek menyetujui pengecualian tertulis atau amandemen (C8 butir 6).
+- **Penanda limit manual.** Tombol "Kena limit" pada tab mengubah statusnya menjadi terhambat dan memicu H-02. Core tidak mendeteksi limit akun web secara otomatis.
+
 ### Distribusi dan operasional
 
 - Installer MSI atau MSIX, penandatanganan kode, dan auto-update.
@@ -269,6 +285,7 @@ Menjadikan CORA aplikasi harian yang andal, nyaman, aman, dan dapat dipasang ole
 5. Sebagai pengguna, saya menukar fokus atau skills sebuah agent kapan saja dan perubahan itu tercatat di vault.
 6. Sebagai pengguna, saya mengekspor paket diagnostik saat ada masalah.
 7. Sebagai pengguna, saya membuka project lama dan Lead merangkum kondisi terakhir serta langkah berikutnya sebelum bekerja.
+8. Sebagai pengguna, saat sebuah akun kena limit, saya menyalin satu prompt dari CORA, menempelkannya ke akun lain (misalnya claude.ai), dan akun itu melanjutkan tugas dari progres yang sudah tersimpan.
 
 ## B4. Arsitektur Full
 
@@ -298,6 +315,7 @@ Menjadikan CORA aplikasi harian yang andal, nyaman, aman, dan dapat dipasang ole
 | F7 | Perpustakaan skills lengkap, versi, skills per project |
 | F8 | Installer, penandatanganan, auto-update, dokumentasi |
 | F9 | Beta tertutup, perbaikan, rilis 1.0 |
+| F10 | Tab Claude Web dan handoff antar-akun (H-01 sampai H-05); H-06 menunggu keputusan C8 butir 6. Bergantung pada F6 (pemindaian secret, kredensial) dan spike verifikasi sandbox akun web. Urutan terhadap F9 ditetapkan pemilik proyek |
 
 ---
 
@@ -400,6 +418,11 @@ skills = ["rust-backend", "api-design", "handoff-writing"]
 | Skills luar memuat instruksi berbahaya | Keamanan | Tinjau sebelum pasang, permission per role |
 | Terlalu banyak skills memperberat konteks | Kualitas turun | Batas 3 sampai 6 skill per agent |
 | Pemakaian banyak akun melanggar ketentuan penyedia | Akun diblokir | Gunakan akun yang sah dimiliki dan diizinkan; baca ketentuan opencode dan penyedia model; jangan dipromosikan sebagai cara menghindari batas |
+| Tab Claude Web diperlakukan sebagai otomasi akun web | Akun diblokir; melanggar ketentuan pemakaian | Tab hanya menampilkan web; tanpa injeksi script, tanpa kirim atau baca otomatis; manusia yang menempel prompt dan hasil |
+| Akun pengganti push sendiri dengan token di sandbox (Mode B) | Kredensial berada di lingkungan LLM; bertentangan dengan Constitution V | Mode A sebagai bawaan; Mode B hanya dengan pengecualian tertulis, token fine-grained terbatas ke satu repo dan berumur pendek, hanya ke branch `work/*` |
+| Sandbox akun pengganti direset atau limit datang di tengah kerja | Pekerjaan hilang | Prompt mewajibkan commit dan push WIP sering; paket handoff selalu bisa disusun ulang dari repo |
+| Dua akun mengerjakan berkas yang sama | Konflik | Branch per akun, penanda pemilik tugas di vault, merge hanya atas persetujuan pengguna |
+| WebView tertanam menambah pemakaian memori di luar proses opencode | Batas 200 MB terlampaui | Ukur di spike; tetapkan apakah proses WebView dihitung (C8 butir 7) |
 | Biaya Full terlalu besar | Proyek berhenti | MVP sebagai gerbang: lanjut ke Full hanya jika kriteria sukses MVP tercapai |
 
 ## C8. Pertanyaan terbuka
@@ -409,6 +432,9 @@ skills = ["rust-backend", "api-design", "handoff-writing"]
 3. UI Full: `egui`, `iced`, atau Tauri? (diputuskan di F2)
 4. Apakah proyek ini hanya untuk dipakai sendiri atau akan dirilis ke orang lain? (menentukan kebutuhan installer, lisensi, dan dukungan)
 5. Model apa saja yang dipakai Lead dan worker, dan bagaimana kebijakan fallback-nya?
+6. Apakah Mode B (H-06, akun web push sendiri) diizinkan lewat pengecualian atau amandemen Constitution V? Tanpa keputusan ini hanya Mode A yang dibangun.
+7. Apakah memori proses WebView tertanam dihitung dalam batas 200 MB di luar proses opencode?
+8. Apakah sandbox akun claude.ai yang dipakai (gratis atau berbayar) benar-benar dapat clone, membaca, dan push ke repo dengan akses jaringan yang tersedia? Diverifikasi lewat spike sebelum F10 (Constitution VII).
 
 ## C9. Keputusan yang sudah diambil
 
@@ -418,3 +444,59 @@ skills = ["rust-backend", "api-design", "handoff-writing"]
 - Core Rust yang menangani deteksi limit, checkpoint, commit, dan push.
 - Roster dinamis; tiap agent punya role, fokus, dan skills sendiri.
 - Dua versi pengembangan: MVP, lalu Full Production.
+- Handoff antar-akun ke claude.ai berjalan manual: pengguna menempel prompt pengambilalihan ke akun pengganti dan akun itu melanjutkan serta push ke repo GitHub yang sama. CORA tidak mengirim atau membaca halaman web akun secara otomatis (keputusan pemilik proyek, 2026-12-06).
+- Fitur ini masuk versi Full (B2, F10), bukan MVP, sesuai Constitution VII.
+
+## C10. Paket handoff dan prompt pengambilalihan (versi Full)
+
+### Isi `HANDOFF.md`
+
+Disusun core dari fakta git dan sistem; ringkasan LLM bersifat tambahan (Constitution I). Tidak memuat secret (Constitution V).
+
+```
+---
+task: T-014
+agent: backend
+from_account: akun-1
+branch_asal: wip/backend/T-014
+branch_kerja: work/akun-2-T-014
+base_commit: a1b2c3d
+repo: <url repo>
+reason: rate_limited
+created: <waktu>
+---
+## Tujuan
+## Selesai
+## Belum
+## Langkah berikut
+## File relevan
+## Ringkasan peta kode
+## Aturan kerja
+## Catatan dan keputusan
+```
+
+- `File relevan` hanya memuat berkas yang terkait tugas, dengan ukuran total dibatasi agar muat di konteks akun gratis. Batasnya ditetapkan di spesifikasi.
+- `Ringkasan peta kode` diambil dari bagian graph yang relevan, bukan seluruh graph.
+
+### Templat prompt pengambilalihan
+
+```
+Kamu melanjutkan pekerjaan akun lain pada repo {repo}.
+1. Baca HANDOFF.md di branch {branch_kerja} (atau bagian yang ditempel di bawah).
+2. Pahami Tujuan, Selesai, Belum, dan Langkah berikut. Jangan mengulang yang sudah selesai.
+3. Kerjakan hanya tugas {task}. Jangan ubah berkas di luar wilayah tugas.
+4. Bekerja di branch {branch_kerja}. Jangan menyentuh main.
+5. Commit dan simpan hasil sering, termasuk pekerjaan setengah jadi, karena sesi bisa terputus.
+6. Jangan menampilkan token, kunci, atau isi .env.
+7. Di akhir, perbarui HANDOFF.md: Selesai, Belum, Langkah berikut.
+Format hasil: {format_mode_a} atau {format_mode_b}
+```
+
+### Dua mode penyimpanan hasil
+
+| | Mode A (bawaan) | Mode B (opsional, belum diizinkan) |
+| --- | --- | --- |
+| Siapa yang push | Core CORA dengan kredensial lokal | Akun pengganti dari sandbox-nya |
+| Kredensial lewat LLM | Tidak | Ya |
+| Sesuai Constitution V | Ya | Tidak, perlu pengecualian atau amandemen |
+| Langkah pengguna | Tempel prompt, lalu tempel hasil ke "Terima hasil" | Tempel prompt dan login GitHub di sandbox |

@@ -424,6 +424,8 @@ Uji penerimaan UI MVP:
 | 6 | Grafik "penggunaan" bergantung pada data opencode | Putuskan setelah M0 |
 | 7 | Pertanyaan terbuka C8 (native atau WSL, API opencode) memengaruhi F-02 dan §6 | Selesaikan di M0 sebelum mengunci desain |
 | 8 | Wizard tambah agent (B2, user story B3.1) tidak punya fase di roadmap B6 | Tetapkan fasenya |
+| 9 | Tab Claude Web dan alur handoff antar-akun (PRD B2, C10) belum punya rancangan tampilan: tab webview, tombol "Kena limit", "Salin prompt pengambilalihan", kotak "Terima hasil" | Rancang di F2 bersama keputusan UI Full; tab ini bukan kartu agent dan tidak punya status otomatis |
+| 10 | Mode B handoff (PRD H-06) bertentangan dengan Constitution V karena kredensial berada di sandbox LLM | Hanya Mode A yang dirancang sampai pemilik memutuskan (PRD C8 butir 6) |
 
 ## 12. Mockup, brand, dan sistem desain dari FigCraft CLI
 
